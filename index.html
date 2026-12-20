@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IT Helpdesk — Lapor Kendala</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>tailwind.config = { theme: { extend: { fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'], mono: ['JetBrains Mono', 'monospace'] } } } };</script>
+  <script src="config.js"></script>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <meta name="theme-color" content="#2563eb" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Lapor IT" />
+  <script src="pwa.js" defer></script>
+  <style>
+    .offline-banner { display: none; }
+    .is-offline .offline-banner { display: block; }
+    input, select, textarea { font-size: 16px; } /* cegah auto-zoom di iPhone */
+    @media (min-width: 640px) { input, select, textarea { font-size: 14px; } }
+  </style>
+</head>
+<body class="bg-zinc-50 text-zinc-900 min-h-screen flex flex-col antialiased">
+  <div class="offline-banner no-print sticky top-0 z-[70] bg-amber-500 text-amber-950 text-center text-xs font-medium py-1.5" role="status">Anda sedang offline — data tidak bisa dikirim/dimuat sampai koneksi kembali.</div>
+  <main class="max-w-2xl w-full mx-auto px-4 py-8 sm:py-12 flex-1">
+    <header class="mb-8 flex items-start justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <div class="h-10 w-10 rounded-xl bg-blue-600 text-white grid place-items-center shadow-sm" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+        </div>
+        <div>
+          <h1 id="app-name" class="text-xl font-semibold tracking-tight">IT Helpdesk</h1>
+          <p class="text-sm text-zinc-500">Laporkan kendala Software, Hardware &amp; Jaringan</p>
+        </div>
+      </div>
+      <div class="flex flex-col items-end gap-1">
+      <button type="button" data-install class="hidden text-xs font-medium text-blue-700 bg-blue-50 hover:bg-blue-100 rounded-md px-2.5 py-1">⤓ Install aplikasi</button>
+      <a href="admin.html" class="text-xs font-medium text-zinc-500 hover:text-zinc-900 rounded-md px-2 py-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-600">Admin IT →</a>
+      </div>
+    </header>
+
+    <div role="tablist" class="grid grid-cols-2 gap-1 mb-6 bg-zinc-100 p-1 rounded-lg">
+      <button role="tab" id="tab-new" aria-selected="true" onclick="switchTab('new')" class="tab py-2 text-sm font-medium rounded-md transition">Lapor Kendala</button>
+      <button role="tab" id="tab-track" aria-selected="false" onclick="switchTab('track')" class="tab py-2 text-sm font-medium rounded-md transition">Cek Status Tiket</button>
+    </div>
+
+    <!-- FORM TIKET BARU -->
+    <section id="panel-new" class="bg-white rounded-xl border border-zinc-200 shadow-sm">
+      <form id="ticket-form" class="p-5 sm:p-6 space-y-5" novalidate>
+        <fieldset class="space-y-4">
+          <legend class="text-sm font-semibold mb-3">Data pelapor</legend>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <label class="block">
+              <span class="block text-sm font-medium mb-1.5">Nama lengkap <span class="text-rose-600">*</span></span>
+              <input name="reporter_name" required autocomplete="name" class="inp" placeholder="cth: Budi Santoso" />
+            </label>
+            <label class="block">
+              <span class="block text-sm font-medium mb-1.5">Departemen <span class="text-rose-600">*</span></span>
+              <select name="department" required class="inp"></select>
+            </label>
+          </div>
+          <label class="block">
+            <span class="block text-sm font-medium mb-1.5">No. WhatsApp / Email <span class="text-rose-600">*</span></span>
+            <input name="contact" required autocomplete="tel" class="inp" placeholder="0812xxxx atau nama@kantor.com" />
+            <span class="block text-xs text-zinc-500 mt-1">Dipakai untuk mengecek status tiket Anda nanti.</span>
+          </label>
+        </fieldset>
+
+        <hr class="border-zinc-100" />
+
+        <fieldset class="space-y-4">
+          <legend class="text-sm font-semibold mb-3">Detail kendala</legend>
+          <div>
+            <span class="block text-sm font-medium mb-1.5">Kategori <span class="text-rose-600">*</span></span>
+            <div id="category-group" class="grid grid-cols-3 gap-2" role="radiogroup"></div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <label class="block">
+              <span class="block text-sm font-medium mb-1.5">Siapa yang terdampak?</span>
+              <select name="impact_level" class="inp" onchange="updatePriorityHint()">
+                <option value="1 Orang">Hanya saya (1 orang)</option>
+                <option value="Beberapa Orang">Beberapa orang / 1 ruangan</option>
+                <option value="1 Divisi / Kantor">1 divisi / seluruh kantor</option>
+              </select>
+            </label>
+            <label class="block">
+              <span class="block text-sm font-medium mb-1.5">Seberapa mendesak?</span>
+              <select name="urgency_level" class="inp" onchange="updatePriorityHint()">
+                <option value="Normal">Normal — masih bisa kerja</option>
+                <option value="Mendesak">Mendesak — pekerjaan terhenti</option>
+                <option value="Santai">Rendah — bisa dijadwalkan</option>
+              </select>
+            </label>
+          </div>
+          <p id="priority-hint" class="text-xs rounded-md px-3 py-2 bg-zinc-50 border border-zinc-200 text-zinc-600" aria-live="polite"></p>
+          <label class="block">
+            <span class="block text-sm font-medium mb-1.5">Judul singkat <span class="text-rose-600">*</span></span>
+            <input name="subject" required maxlength="120" class="inp" placeholder="cth: WiFi lantai 2 putus-putus" />
+          </label>
+          <label class="block">
+            <span class="block text-sm font-medium mb-1.5">Deskripsi</span>
+            <textarea name="description" rows="4" class="inp" placeholder="Kronologi, pesan error, sejak kapan terjadi…"></textarea>
+          </label>
+          <div>
+            <span id="attach-label" class="block text-sm font-medium mb-1.5">Lampiran foto / video <span class="text-zinc-400 font-normal">(opsional · video maks 20 MB ≈ 15–20 detik)</span></span>
+            <div id="drop-zone" class="rounded-lg border border-dashed border-zinc-300 p-3 transition" aria-labelledby="attach-label">
+              <div id="attach-pick" class="grid grid-cols-3 gap-2">
+                <button type="button" data-pick="cam-photo" class="cam-btn attach-btn">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z"/><circle cx="12" cy="13" r="4"/></svg>
+                  Ambil foto</button>
+                <button type="button" data-pick="cam-video" class="cam-btn attach-btn">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
+                  Rekam video</button>
+                <button type="button" data-pick="file-pick" class="attach-btn">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21.44 11.05l-9.19 9.19a6 6 0 01-8.49-8.49l9.19-9.19a4 4 0 015.66 5.66l-9.2 9.19a2 2 0 01-2.83-2.83l8.49-8.48"/></svg>
+                  Pilih file</button>
+              </div>
+              <p id="paste-hint" class="hidden text-xs text-zinc-500 mt-2.5 text-center">
+                atau <strong class="text-zinc-700">tempel screenshot</strong> dengan <kbd class="px-1.5 py-0.5 rounded border border-zinc-300 bg-zinc-50 font-mono text-[11px]" id="paste-key">Ctrl+V</kbd> · bisa juga seret file ke kotak ini
+              </p>
+              <input id="cam-photo" type="file" accept="image/*" capture="environment" class="sr-only" tabindex="-1" aria-hidden="true" />
+              <input id="cam-video" type="file" accept="video/*" capture="environment" class="sr-only" tabindex="-1" aria-hidden="true" />
+              <input id="file-pick" type="file" accept="image/*,video/*" class="sr-only" tabindex="-1" aria-hidden="true" />
+              <div id="attach-preview" class="hidden flex items-center gap-3"></div>
+            </div>
+            <p id="attach-err" class="hidden text-xs text-rose-700 mt-1.5" role="alert"></p>
+          </div>
+        </fieldset>
+
+        <p id="form-error" class="hidden text-sm text-rose-700 bg-rose-50 border border-rose-200 rounded-md px-3 py-2" role="alert"></p>
+        <button id="submit-btn" type="submit" class="btn-primary w-full">Kirim laporan</button>
+      </form>
+
+      <div id="submit-result" class="hidden p-6 text-center" aria-live="polite"></div>
+    </section>
+
+    <!-- PANEL CEK STATUS -->
+    <section id="panel-track" class="hidden space-y-4">
+      <div id="my-tickets" class="hidden bg-white rounded-xl border border-zinc-200 shadow-sm p-5">
+        <h2 class="text-sm font-semibold mb-3">Tiket saya di perangkat ini</h2>
+        <div id="my-tickets-list" class="flex flex-wrap gap-2"></div>
+      </div>
+      <form id="track-form" class="bg-white rounded-xl border border-zinc-200 shadow-sm p-5 sm:p-6 space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <label class="block">
+            <span class="block text-sm font-medium mb-1.5">Nomor tiket</span>
+            <input name="ticket_id" required class="inp font-mono uppercase" placeholder="IT-202612-001" />
+          </label>
+          <label class="block">
+            <span class="block text-sm font-medium mb-1.5">Kontak (WA / Email)</span>
+            <input name="contact" required class="inp" placeholder="Sama seperti saat melapor" />
+          </label>
+        </div>
+        <button id="track-btn" type="submit" class="btn-dark w-full">Cari tiket</button>
+      </form>
+      <div id="track-result" aria-live="polite"></div>
+    </section>
+  </main>
+
+  <footer class="py-6 text-center text-xs text-zinc-400">&copy; <span id="year"></span> dee-afk21 · IT Helpdesk</footer>
+
+  <style type="text/tailwindcss">
+    .inp { @apply w-full rounded-md border border-zinc-300 bg-white px-3 py-2 placeholder:text-zinc-400 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-blue-600 transition; }
+    .btn-primary { @apply inline-flex items-center justify-center gap-2 rounded-md bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-blue-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 disabled:opacity-60 disabled:cursor-wait transition; }
+    .btn-dark { @apply inline-flex items-center justify-center gap-2 rounded-md bg-zinc-900 px-4 py-2.5 text-sm font-semibold text-white hover:bg-zinc-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-900 disabled:opacity-60 transition; }
+    .tab[aria-selected="true"] { @apply bg-white text-zinc-900 shadow-sm; }
+    .tab[aria-selected="false"] { @apply text-zinc-500 hover:text-zinc-900; }
+    .attach-btn { @apply flex flex-col items-center justify-center gap-1.5 rounded-md border border-zinc-300 bg-white px-2 py-3 text-xs font-medium text-zinc-700 hover:bg-zinc-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-600; }
+    .cat input:checked + span { @apply border-blue-600 bg-blue-50 text-blue-700 ring-1 ring-blue-600; }
+    .cat input:focus-visible + span { @apply ring-2 ring-blue-600; }
+  </style>
+
+  <script>
+    const API_URL = window.HELPDESK_API_URL;
+    const DEFAULTS = {
+      app_name: 'IT Helpdesk',
+      categories: ['Software', 'Hardware', 'Internet'],
+      departments: ['Finance', 'HRD', 'Marketing', 'Operasional', 'Umum'],
+      sla_hours: { 'P1 - Kritis': 0.5, 'P2 - Tinggi': 4, 'P3 - Sedang': 24, 'P4 - Rendah': 72 }
+    };
+    let CFG = DEFAULTS;
+    const STATUS_STEPS = ['Open', 'In Progress', 'Resolved'];
+    const STATUS_LABEL = {
+      'Open': 'Diterima', 'In Progress': 'Sedang dikerjakan', 'Waiting User': 'Menunggu info dari Anda',
+      'Waiting Vendor': 'Menunggu pihak ketiga', 'Resolved': 'Selesai', 'Closed': 'Ditutup'
+    };
+
+    const $ = id => document.getElementById(id);
+    const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    $('year').textContent = new Date().getFullYear();
+
+    async function callApi(payload) {
+      // text/plain agar tidak memicu CORS preflight di Apps Script
+      const res = await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload) });
+      const data = await res.json();
+      if (!data.ok) throw new Error(data.error || 'Terjadi kesalahan.');
+      return data;
+    }
+
+    function switchTab(tab) {
+      const isNew = tab === 'new';
+      $('panel-new').classList.toggle('hidden', !isNew);
+      $('panel-track').classList.toggle('hidden', isNew);
+      $('tab-new').setAttribute('aria-selected', isNew);
+      $('tab-track').setAttribute('aria-selected', !isNew);
+      if (!isNew) renderMyTickets();
+    }
+
+    function hoursLabel(h) { return h < 1 ? Math.round(h * 60) + ' menit' : h < 24 ? h + ' jam' : Math.round(h / 24) + ' hari'; }
+
+    function calcPriority(impact, urgency) {
+      if (impact === '1 Divisi / Kantor' || (impact === 'Beberapa Orang' && urgency === 'Mendesak')) return 'P1 - Kritis';
+      if (impact === 'Beberapa Orang' || urgency === 'Mendesak') return 'P2 - Tinggi';
+      if (urgency === 'Normal') return 'P3 - Sedang';
+      return 'P4 - Rendah';
+    }
+
+    function updatePriorityHint() {
+      const f = $('ticket-form');
+      const p = calcPriority(f.impact_level.value, f.urgency_level.value);
+      $('priority-hint').innerHTML = `Perkiraan prioritas: <strong class="text-zinc-900">${esc(p)}</strong> · target penyelesaian ± ${esc(hoursLabel(CFG.sla_hours[p] || 24))}`;
+    }
+
+    function renderOptions() {
+      $('app-name').textContent = CFG.app_name;
+      document.title = CFG.app_name + ' — Lapor Kendala';
+      const f = $('ticket-form');
+      const saved = JSON.parse(localStorage.getItem('hd_reporter') || '{}');
+      f.department.innerHTML = '<option value="">Pilih departemen…</option>' + CFG.departments.map(d => `<option>${esc(d)}</option>`).join('');
+      $('category-group').innerHTML = CFG.categories.map((c, i) => `
+        <label class="cat cursor-pointer">
+          <input type="radio" name="category" value="${esc(c)}" class="sr-only" ${i === 0 ? 'checked' : ''} />
+          <span class="block text-center text-sm font-medium rounded-md border border-zinc-300 px-2 py-2.5 hover:bg-zinc-50 transition">${esc(c)}</span>
+        </label>`).join('');
+      ['reporter_name', 'department', 'contact'].forEach(k => { if (saved[k]) f[k].value = saved[k]; });
+      updatePriorityHint();
+    }
+
+    async function prepareFile(file) {
+      if (!file) return null;
+      const readDataUrl = f => new Promise((ok, fail) => { const r = new FileReader(); r.onload = e => ok(e.target.result); r.onerror = fail; r.readAsDataURL(f); });
+      if (file.type.startsWith('image/')) {
+        const img = new Image();
+        img.src = await readDataUrl(file);
+        await img.decode();
+        const scale = Math.min(1, 1600 / img.width); // 1600px: teks di screenshot tetap terbaca
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.round(img.width * scale);
+        canvas.height = Math.round(img.height * scale);
+        canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+        return { name: file.name.replace(/\.\w+$/, '') + '.jpg', mimeType: 'image/jpeg', base64: canvas.toDataURL('image/jpeg', 0.72).split(',')[1] };
+      }
+      if (!file.type.startsWith('video/')) throw new Error('Lampiran hanya boleh foto atau video.');
+      if (file.size > 20 * 1024 * 1024) throw new Error('Ukuran video maksimal 20 MB.');
+      return { name: file.name, mimeType: file.type, base64: (await readDataUrl(file)).split(',')[1] };
+    }
+
+    // ---------- Lampiran: kamera (HP), pilih file, tempel screenshot, seret-lepas ----------
+    let attachment = null;
+    const IS_TOUCH = matchMedia('(pointer: coarse)').matches;
+    if (!IS_TOUCH) {
+      // Komputer: tombol kamera disembunyikan, tampilkan petunjuk tempel screenshot
+      document.querySelectorAll('.cam-btn').forEach(b => b.remove());
+      $('attach-pick').className = 'grid grid-cols-1';
+      $('paste-hint').classList.remove('hidden');
+      if (/Mac|iPhone|iPad/.test(navigator.platform)) $('paste-key').textContent = '⌘V';
+    }
+
+    function attachError(msg) {
+      $('attach-err').textContent = msg || '';
+      $('attach-err').classList.toggle('hidden', !msg);
+    }
+
+    function setAttachment(file) {
+      attachError('');
+      if (file && !/^(image|video)\//.test(file.type)) return attachError('Lampiran hanya boleh foto atau video.');
+      if (file && file.type.startsWith('video/') && file.size > 20 * 1024 * 1024)
+        return attachError(`Video ${(file.size / 1048576).toFixed(1)} MB terlalu besar (maks 20 MB). Rekam lebih singkat (±15 detik) atau kirim foto saja.`);
+      attachment = file || null;
+      const box = $('attach-preview');
+      $('attach-pick').classList.toggle('hidden', !!file);
+      $('paste-hint').classList.toggle('invisible', !!file);
+      box.classList.toggle('hidden', !file);
+      if (!file) { box.innerHTML = ''; return; }
+      const url = URL.createObjectURL(file);
+      const media = file.type.startsWith('image/')
+        ? `<img src="${url}" alt="Pratinjau lampiran" class="h-20 w-20 object-cover rounded-md border border-zinc-200 bg-zinc-50" />`
+        : `<video src="${url}" class="h-20 w-28 rounded-md border border-zinc-200 bg-black" controls muted playsinline></video>`;
+      box.innerHTML = `${media}
+        <div class="min-w-0 flex-1">
+          <p class="text-sm font-medium truncate">${esc(file.name)}</p>
+          <p class="text-xs text-zinc-500">${(file.size / 1048576).toFixed(2)} MB${file.type.startsWith('image/') ? ' · dikompres otomatis saat dikirim' : ''}</p>
+        </div>
+        <button type="button" id="attach-remove" class="text-xs font-medium text-rose-700 rounded-md px-2.5 py-1.5 hover:bg-rose-50">Hapus</button>`;
+      $('attach-remove').onclick = () => setAttachment(null);
+    }
+
+    document.querySelectorAll('[data-pick]').forEach(b => b.addEventListener('click', () => $(b.dataset.pick).click()));
+    ['cam-photo', 'cam-video', 'file-pick'].forEach(id => $(id).addEventListener('change', e => {
+      if (e.target.files[0]) setAttachment(e.target.files[0]);
+      e.target.value = ''; // agar file yang sama bisa dipilih ulang
+    }));
+
+    // Tempel screenshot dari clipboard (Ctrl/⌘+V) di mana saja pada form; teks biasa tetap ditempel normal
+    document.addEventListener('paste', e => {
+      if ($('panel-new').classList.contains('hidden') || $('ticket-form').classList.contains('hidden')) return;
+      const item = [...(e.clipboardData?.items || [])].find(i => i.kind === 'file' && /^(image|video)\//.test(i.type));
+      if (!item) return;
+      e.preventDefault();
+      const f = item.getAsFile();
+      const ext = (f.type.split('/')[1] || 'png').replace('jpeg', 'jpg');
+      setAttachment(new File([f], `screenshot-${new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-')}.${ext}`, { type: f.type }));
+      $('drop-zone').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    });
+
+    // Seret-lepas file ke kotak lampiran
+    const dz = $('drop-zone');
+    const dzOn = on => dz.classList.toggle('!border-blue-600', on) || dz.classList.toggle('bg-blue-50', on);
+    dz.addEventListener('dragover', e => { e.preventDefault(); dzOn(true); });
+    dz.addEventListener('dragleave', () => dzOn(false));
+    dz.addEventListener('drop', e => { e.preventDefault(); dzOn(false); if (e.dataTransfer.files[0]) setAttachment(e.dataTransfer.files[0]); });
+
+    $('ticket-form').addEventListener('submit', async e => {
+      e.preventDefault();
+      const f = e.target, err = $('form-error'), btn = $('submit-btn');
+      err.classList.add('hidden');
+      const missing = ['reporter_name', 'department', 'contact', 'subject'].filter(k => !f[k].value.trim());
+      if (missing.length) {
+        err.textContent = 'Mohon lengkapi kolom bertanda *.';
+        err.classList.remove('hidden');
+        f[missing[0]].focus();
+        return;
+      }
+      btn.disabled = true; btn.textContent = 'Mengirim laporan…';
+      try {
+        const fd = new FormData(f);
+        const payload = Object.fromEntries(fd);
+        delete payload[''];
+        payload.action = 'createTicket';
+        payload.file = await prepareFile(attachment);
+        const res = await callApi(payload);
+        localStorage.setItem('hd_reporter', JSON.stringify({ reporter_name: payload.reporter_name, department: payload.department, contact: payload.contact }));
+        const mine = JSON.parse(localStorage.getItem('hd_my_tickets') || '[]');
+        mine.unshift({ id: res.ticket_id, contact: payload.contact, subject: payload.subject });
+        localStorage.setItem('hd_my_tickets', JSON.stringify(mine.slice(0, 20)));
+        f.classList.add('hidden');
+        $('submit-result').classList.remove('hidden');
+        $('submit-result').innerHTML = `
+          <div class="mx-auto h-12 w-12 rounded-full bg-emerald-100 text-emerald-700 grid place-items-center mb-4" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg>
+          </div>
+          <h2 class="text-lg font-semibold">Laporan terkirim</h2>
+          <p class="text-sm text-zinc-500 mt-1">Simpan nomor tiket ini untuk memantau progres.</p>
+          <div class="mt-4 inline-flex items-center gap-2 rounded-lg border border-zinc-200 bg-zinc-50 pl-4 pr-1 py-1">
+            <span class="font-mono font-bold text-lg">${esc(res.ticket_id)}</span>
+            <button type="button" onclick="navigator.clipboard.writeText('${esc(res.ticket_id)}');this.textContent='Tersalin'" class="text-xs font-medium rounded-md px-2.5 py-1.5 hover:bg-zinc-200">Salin</button>
+          </div>
+          <p class="text-sm mt-4">Prioritas: <strong>${esc(res.priority)}</strong> · target ± ${esc(hoursLabel(res.sla_hours))}</p>
+          <div class="mt-6 flex flex-col sm:flex-row gap-2 justify-center">
+            <button type="button" class="btn-dark" onclick="trackMine('${esc(res.ticket_id)}')">Lihat status</button>
+            <button type="button" class="btn-primary !bg-white !text-zinc-900 border border-zinc-300 hover:!bg-zinc-50" onclick="newReport()">Buat laporan lain</button>
+          </div>`;
+      } catch (ex) {
+        err.textContent = 'Gagal mengirim: ' + ex.message;
+        err.classList.remove('hidden');
+      } finally {
+        btn.disabled = false; btn.textContent = 'Kirim laporan';
+      }
+    });
+
+    function newReport() {
+      const f = $('ticket-form');
+      ['subject', 'description'].forEach(k => f[k].value = '');
+      setAttachment(null);
+      f.classList.remove('hidden');
+      $('submit-result').classList.add('hidden');
+    }
+
+    function renderMyTickets() {
+      const mine = JSON.parse(localStorage.getItem('hd_my_tickets') || '[]');
+      $('my-tickets').classList.toggle('hidden', !mine.length);
+      $('my-tickets-list').innerHTML = mine.map(t => `
+        <button type="button" onclick="trackMine('${esc(t.id)}')" class="text-left rounded-md border border-zinc-200 px-3 py-2 hover:bg-zinc-50 max-w-full">
+          <span class="block font-mono text-xs font-bold">${esc(t.id)}</span>
+          <span class="block text-xs text-zinc-500 truncate max-w-[14rem]">${esc(t.subject)}</span>
+        </button>`).join('');
+    }
+
+    function trackMine(id) {
+      const t = JSON.parse(localStorage.getItem('hd_my_tickets') || '[]').find(x => x.id === id);
+      switchTab('track');
+      const f = $('track-form');
+      f.ticket_id.value = id;
+      if (t) f.contact.value = t.contact;
+      f.requestSubmit();
+    }
+
+    function statusBadge(s) {
+      const c = { 'Resolved': 'bg-emerald-100 text-emerald-800', 'Closed': 'bg-zinc-200 text-zinc-700', 'Waiting Vendor': 'bg-amber-100 text-amber-800', 'Waiting User': 'bg-violet-100 text-violet-800', 'In Progress': 'bg-blue-100 text-blue-800' }[s] || 'bg-zinc-100 text-zinc-800';
+      return `<span class="inline-flex px-2.5 py-0.5 rounded-full text-xs font-semibold ${c}">${esc(STATUS_LABEL[s] || s)}</span>`;
+    }
+
+    $('track-form').addEventListener('submit', async e => {
+      e.preventDefault();
+      const box = $('track-result'), btn = $('track-btn');
+      btn.disabled = true; btn.textContent = 'Mencari…';
+      try {
+        const fd = new FormData(e.target);
+        const res = await callApi({ action: 'trackTicket', ticket_id: fd.get('ticket_id'), contact: fd.get('contact') });
+        const t = res.ticket;
+        const stepIdx = t.status === 'Resolved' || t.status === 'Closed' ? 2 : t.status === 'Open' ? 0 : 1;
+        const steps = STATUS_STEPS.map((s, i) => `
+          <li class="flex-1 flex flex-col items-center gap-1.5">
+            <span class="h-2 w-full rounded-full ${i <= stepIdx ? 'bg-blue-600' : 'bg-zinc-200'}"></span>
+            <span class="text-xs ${i <= stepIdx ? 'text-zinc-900 font-medium' : 'text-zinc-400'}">${esc(STATUS_LABEL[s])}</span>
+          </li>`).join('');
+        const escalation = t.handler_type === 'External' ? `
+          <div class="rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm">
+            <p class="font-semibold text-amber-900">Ditangani pihak ketiga</p>
+            <p class="text-amber-800 mt-0.5">Vendor: ${esc(t.vendor_name || '-')}${t.eta_date ? ' · Estimasi selesai: ' + esc(String(t.eta_date).slice(0, 10)) : ''}</p>
+            <p class="text-xs text-amber-700 mt-1">Tim IT tetap memantau tiket ini sampai selesai.</p>
+          </div>` : '';
+        const logs = res.logs.slice().reverse().map(l => `
+          <li class="relative pl-5 pb-4 last:pb-0">
+            <span class="absolute left-0 top-1.5 h-2 w-2 rounded-full bg-zinc-400"></span>
+            <p class="text-xs text-zinc-500">${esc(l.timestamp)}${l.new_status ? ' · ' + esc(STATUS_LABEL[l.new_status] || l.new_status) : ''}</p>
+            <p class="text-sm">${esc(l.comment)}</p>
+          </li>`).join('');
+        box.innerHTML = `
+          <article class="bg-white rounded-xl border border-zinc-200 shadow-sm p-5 sm:p-6 space-y-5">
+            <div class="flex flex-wrap justify-between items-start gap-2">
+              <div>
+                <p class="font-mono text-xs font-bold text-blue-700">${esc(t.ticket_id)}</p>
+                <h2 class="text-lg font-semibold">${esc(t.subject)}</h2>
+                <p class="text-xs text-zinc-500">${esc(t.category)} · ${esc(t.priority)} · dilaporkan ${esc(t.created_at)}</p>
+              </div>
+              ${statusBadge(t.status)}
+            </div>
+            <ol class="flex gap-2" aria-label="Progres tiket">${steps}</ol>
+            ${escalation}
+            ${t.resolution_note ? `<div class="rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-sm"><p class="font-semibold text-emerald-900">Catatan dari IT</p><p class="text-emerald-800 whitespace-pre-line mt-0.5">${esc(t.resolution_note)}</p></div>` : ''}
+            <div>
+              <h3 class="text-sm font-semibold mb-3">Riwayat</h3>
+              <ol class="border-l border-zinc-200 ml-1">${logs}</ol>
+            </div>
+          </article>`;
+      } catch (ex) {
+        box.innerHTML = `<p class="text-sm text-rose-700 bg-rose-50 border border-rose-200 rounded-md px-3 py-2" role="alert">${esc(ex.message)}</p>`;
+      } finally {
+        btn.disabled = false; btn.textContent = 'Cari tiket';
+      }
+    });
+
+    renderOptions();
+    callApi({ action: 'getPublicConfig' }).then(r => { CFG = { ...DEFAULTS, ...r.config }; renderOptions(); }).catch(() => {});
+    if (location.hash === '#track') switchTab('track');
+  </script>
+</body>
+</html>

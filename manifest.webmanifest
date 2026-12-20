@@ -1,0 +1,20 @@
+{
+  "id": "./index.html",
+  "name": "IT Helpdesk — Lapor Kendala",
+  "short_name": "Lapor IT",
+  "description": "Laporkan kendala Software, Hardware & Jaringan ke tim IT dan pantau statusnya.",
+  "lang": "id",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#fafafa",
+  "theme_color": "#2563eb",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Cek status tiket", "url": "./index.html#track", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] }
+  ]
+}

@@ -1,0 +1,849 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex" />
+  <title>IT Helpdesk — Admin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>tailwind.config = { theme: { extend: { fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'], mono: ['JetBrains Mono', 'monospace'] } } } };</script>
+  <script src="config.js"></script>
+  <link rel="manifest" href="admin.webmanifest" />
+  <meta name="theme-color" content="#18181b" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/admin-icon-192.png" />
+  <link rel="apple-touch-icon" href="icons/admin-apple-touch-icon.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Helpdesk Admin" />
+  <script src="pwa.js" defer></script>
+  <style type="text/tailwindcss">
+    .inp { @apply w-full rounded-md border border-zinc-300 bg-white px-2.5 py-1.5 text-sm placeholder:text-zinc-400 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-blue-600; }
+    .lbl { @apply block text-xs font-medium text-zinc-600 mb-1; }
+    .btn { @apply inline-flex items-center justify-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 disabled:opacity-50 disabled:cursor-wait; }
+    .btn-primary { @apply btn bg-blue-600 text-white hover:bg-blue-700 shadow-sm; }
+    .btn-dark { @apply btn bg-zinc-900 text-white hover:bg-zinc-800; }
+    .btn-outline { @apply btn border border-zinc-300 bg-white text-zinc-800 hover:bg-zinc-50; }
+    .btn-ghost { @apply btn text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900; }
+    .btn-danger { @apply btn bg-rose-600 text-white hover:bg-rose-700; }
+    .card { @apply bg-white rounded-xl border border-zinc-200 shadow-sm; }
+    .badge { @apply inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold whitespace-nowrap; }
+    .nav-item { @apply flex items-center gap-2.5 rounded-md px-3 py-2 text-sm font-medium text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 whitespace-nowrap; }
+    .nav-item[aria-current="page"] { @apply bg-zinc-900 text-white hover:bg-zinc-900 hover:text-white; }
+    .th { @apply px-3 py-2.5 text-left text-[11px] font-semibold uppercase tracking-wide text-zinc-500; }
+    .td { @apply px-3 py-2.5 align-top; }
+    dialog::backdrop { background: rgb(9 9 11 / 0.5); }
+  </style>
+  <style>
+    .offline-banner { display: none; }
+    .is-offline .offline-banner { display: block; }
+    @media print {
+      .no-print, aside, dialog { display: none !important; }
+      body { background: #fff !important; }
+      .card { box-shadow: none !important; border-color: #ddd !important; break-inside: avoid; }
+      #view { padding: 0 !important; }
+    }
+  </style>
+</head>
+<body class="bg-zinc-50 text-zinc-900 antialiased">
+  <div class="offline-banner no-print sticky top-0 z-[70] bg-amber-500 text-amber-950 text-center text-xs font-medium py-1.5" role="status">Anda sedang offline — data tidak bisa dikirim/dimuat sampai koneksi kembali.</div>
+
+  <!-- LOGIN -->
+  <div id="login-screen" class="min-h-screen grid place-items-center px-4">
+    <form id="login-form" class="card w-full max-w-sm p-6 space-y-4">
+      <div>
+        <h1 class="text-lg font-semibold">Masuk Admin IT</h1>
+        <p class="text-sm text-zinc-500">Masukkan PIN Admin.</p>
+      </div>
+      <label class="block"><span class="lbl">PIN</span><input id="pin-input" type="password" inputmode="numeric" autocomplete="current-password" required class="inp !py-2 !text-base" /></label>
+      <p id="login-err" class="hidden text-sm text-rose-700" role="alert"></p>
+      <button id="login-btn" class="btn-primary w-full !py-2">Masuk</button>
+      <a href="index.html" class="block text-center text-xs text-zinc-500 hover:text-zinc-900">← Halaman lapor karyawan</a>
+    </form>
+  </div>
+
+  <!-- APP -->
+  <div id="app" class="hidden min-h-screen lg:flex">
+    <aside class="no-print lg:w-60 lg:shrink-0 lg:border-r border-b lg:border-b-0 border-zinc-200 bg-white lg:sticky lg:top-0 lg:h-screen flex lg:flex-col">
+      <div class="hidden lg:block px-5 py-5">
+        <p id="side-app-name" class="font-semibold">IT Helpdesk</p>
+        <p class="text-xs text-zinc-500">Panel Admin</p>
+      </div>
+      <nav id="nav" class="flex lg:flex-col gap-1 px-2 lg:px-3 py-2 overflow-x-auto flex-1" aria-label="Menu admin"></nav>
+      <div class="hidden lg:block p-3 border-t border-zinc-200 space-y-1">
+        <p class="px-3 text-xs text-zinc-500">Masuk sebagai <strong id="actor-name" class="text-zinc-800"></strong></p>
+        <button class="nav-item w-full" data-action="logout">Keluar</button>
+      </div>
+    </aside>
+
+    <main class="flex-1 min-w-0">
+      <header class="no-print sticky top-0 z-10 bg-zinc-50/90 backdrop-blur border-b border-zinc-200 px-4 lg:px-8 py-3 flex items-center justify-between gap-3">
+        <h1 id="view-title" class="text-lg font-semibold">Dashboard</h1>
+        <div class="flex items-center gap-2">
+          <button type="button" data-install class="hidden btn-outline">⤓ <span class="hidden sm:inline">Install</span></button>
+          <span id="sync-info" class="hidden sm:inline text-xs text-zinc-500"></span>
+          <button class="btn-outline" data-action="refresh" aria-label="Muat ulang data">↻ <span class="hidden sm:inline">Refresh</span></button>
+          <button class="btn-primary" data-action="new-ticket">+ Tiket</button>
+          <button class="btn-ghost lg:hidden" data-action="logout">Keluar</button>
+        </div>
+      </header>
+      <div id="view" class="p-4 lg:p-8 space-y-6"></div>
+    </main>
+  </div>
+
+  <!-- DRAWER DETAIL TIKET -->
+  <dialog id="drawer" class="m-0 ml-auto h-full max-h-full w-full max-w-2xl p-0 bg-white shadow-2xl" aria-labelledby="d-title">
+    <div id="drawer-body" class="h-full overflow-y-auto"></div>
+  </dialog>
+
+  <!-- MODAL TIKET MANUAL -->
+  <dialog id="new-ticket-dialog" class="w-full max-w-lg rounded-xl p-0 shadow-2xl" aria-labelledby="nt-title">
+    <form id="new-ticket-form" class="p-6 space-y-4">
+      <div class="flex justify-between items-start">
+        <div>
+          <h2 id="nt-title" class="text-lg font-semibold">Catat tiket manual</h2>
+          <p class="text-sm text-zinc-500">Untuk laporan yang masuk via WhatsApp, telepon, atau langsung.</p>
+        </div>
+        <button type="button" class="btn-ghost" data-action="close-dialog" aria-label="Tutup">✕</button>
+      </div>
+      <div class="grid grid-cols-2 gap-3">
+        <label class="col-span-2 sm:col-span-1"><span class="lbl">Nama pelapor *</span><input name="reporter_name" required class="inp" /></label>
+        <label class="col-span-2 sm:col-span-1"><span class="lbl">Departemen *</span><select name="department" required class="inp" data-options="departments"></select></label>
+        <label class="col-span-2 sm:col-span-1"><span class="lbl">Kontak (WA / Email) *</span><input name="contact" required class="inp" /></label>
+        <label class="col-span-2 sm:col-span-1"><span class="lbl">Dilaporkan via</span>
+          <select name="channel" class="inp"><option>WhatsApp</option><option>Telepon</option><option>Langsung</option><option>Email</option><option>Temuan sendiri</option></select></label>
+        <label><span class="lbl">Kategori *</span><select name="category" required class="inp" data-options="categories"></select></label>
+        <label><span class="lbl">Prioritas</span><select name="priority" class="inp" data-options="priorities"></select></label>
+        <label class="col-span-2"><span class="lbl">Judul *</span><input name="subject" required class="inp" /></label>
+        <label class="col-span-2"><span class="lbl">Deskripsi</span><textarea name="description" rows="3" class="inp"></textarea></label>
+        <label class="col-span-2"><span class="lbl">Waktu laporan diterima <span class="text-zinc-400 font-normal">(kosongkan = sekarang)</span></span><input name="created_at" type="datetime-local" class="inp" /></label>
+      </div>
+      <p class="form-err hidden text-sm text-rose-700" role="alert"></p>
+      <div class="flex justify-end gap-2">
+        <button type="button" class="btn-outline" data-action="close-dialog">Batal</button>
+        <button class="btn-primary">Simpan tiket</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="toast" class="no-print fixed bottom-4 right-4 z-[60] space-y-2" aria-live="polite"></div>
+
+  <script>
+    const API_URL = window.HELPDESK_API_URL;
+    const STATUSES = ['Open', 'In Progress', 'Waiting User', 'Waiting Vendor', 'Resolved', 'Closed'];
+    const PRIORITIES = ['P1 - Kritis', 'P2 - Tinggi', 'P3 - Sedang', 'P4 - Rendah'];
+    const DONE = s => s === 'Resolved' || s === 'Closed';
+    const VIEWS = {
+      dashboard: ['Dashboard', '▦'], tickets: ['Tiket', '☰'], report: ['Laporan Kinerja', '◔'],
+      vendors: ['Vendor / Pihak Ketiga', '⇄'], logs: ['Log Aktivitas', '⟲'], settings: ['Pengaturan', '⚙']
+    };
+    const localDate = d => d.toLocaleDateString('sv-SE'); // YYYY-MM-DD zona waktu lokal
+    const S = {
+      pin: sessionStorage.getItem('hd_pin') || '', actor: localStorage.getItem('hd_actor') || 'Admin IT',
+      tickets: [], logs: [], vendors: [], config: {}, view: location.hash.slice(1) in VIEWS ? location.hash.slice(1) : 'dashboard',
+      f: { status: 'active', priority: '', handler: '', category: '', q: '' }, period: new Date().toISOString().slice(0, 7), activeId: null,
+      range: { from: localDate(new Date(new Date().setDate(1))), to: localDate(new Date()) }
+    };
+
+    // ---------- utils ----------
+    const $ = id => document.getElementById(id);
+    const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const parseDate = v => v ? new Date(String(v).replace(' ', 'T')) : null;
+    const rp = n => 'Rp ' + Number(n || 0).toLocaleString('id-ID');
+    const h1 = n => (Math.round(n * 10) / 10).toLocaleString('id-ID');
+    const dur = h => h == null ? '-' : Math.abs(h) < 1 ? Math.round(Math.abs(h) * 60) + ' mnt' : Math.abs(h) < 48 ? h1(Math.abs(h)) + ' jam' : h1(Math.abs(h) / 24) + ' hari';
+    const monthLabel = ym => new Date(ym + '-01T00:00').toLocaleDateString('id-ID', { month: 'short', year: 'numeric' });
+    const waLink = c => { const d = String(c || '').replace(/\D/g, ''); return !String(c).includes('@') && d.length >= 9 ? 'https://wa.me/' + d.replace(/^0/, '62') : ''; };
+
+    function toast(msg, type = 'ok') {
+      const el = document.createElement('div');
+      el.className = 'rounded-lg px-4 py-2.5 text-sm shadow-lg text-white ' + (type === 'err' ? 'bg-rose-600' : 'bg-zinc-900');
+      el.textContent = msg;
+      $('toast').appendChild(el);
+      setTimeout(() => el.remove(), type === 'err' ? 6000 : 3000);
+    }
+
+    async function api(action, payload = {}) {
+      const res = await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ ...payload, action, admin_pin: S.pin, actor: S.actor }) });
+      const data = await res.json();
+      if (!data.ok) throw new Error(data.error || 'Terjadi kesalahan.');
+      return data;
+    }
+
+    /** Jalankan aksi tulis: kunci tombol, tampilkan error, lalu muat ulang data. */
+    async function mutate(btn, action, payload, okMsg) {
+      if (btn) btn.disabled = true;
+      try {
+        const res = await api(action, payload);
+        await loadData();
+        if (okMsg) toast(okMsg);
+        return res;
+      } catch (e) { toast(e.message, 'err'); throw e; }
+      finally { if (btn) btn.disabled = false; }
+    }
+
+    async function loadData() {
+      const d = await api('getAdminData');
+      Object.assign(S, { tickets: d.tickets, logs: d.logs, vendors: d.vendors, config: d.config, telegram_set: d.telegram_set, sheet_url: d.sheet_url });
+      $('sync-info').textContent = 'Sinkron ' + new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+      render();
+      if (S.activeId && $('drawer').open) openTicket(S.activeId);
+    }
+
+    // ---------- SLA ----------
+    function sla(t, now = new Date()) {
+      const limit = Number((S.config.sla_hours || {})[t.priority]) || 24;
+      const created = parseDate(t.created_at);
+      if (!created) return { limit, net: 0, remaining: limit, overdue: false };
+      const end = DONE(t.status) && t.resolved_at ? parseDate(t.resolved_at) : now;
+      let wait = Number(t.vendor_wait_hours || 0);
+      if (t.status === 'Waiting Vendor' && t.vendor_wait_since) wait += Math.max(0, (now - parseDate(t.vendor_wait_since)) / 36e5);
+      const net = Math.max(0, (end - created) / 36e5 - wait);
+      const met = DONE(t.status) ? (t.is_sla_met ? t.is_sla_met === 'YES' : net <= limit) : null;
+      return { limit, net, wait, remaining: limit - net, overdue: DONE(t.status) ? met === false : net > limit, met };
+    }
+
+    // ---------- badges ----------
+    const PRIO_CLS = { P1: 'bg-rose-100 text-rose-800', P2: 'bg-orange-100 text-orange-800', P3: 'bg-blue-100 text-blue-800', P4: 'bg-zinc-100 text-zinc-700' };
+    const STATUS_CLS = { 'Open': 'bg-sky-100 text-sky-800', 'In Progress': 'bg-blue-100 text-blue-800', 'Waiting User': 'bg-violet-100 text-violet-800', 'Waiting Vendor': 'bg-amber-100 text-amber-800', 'Resolved': 'bg-emerald-100 text-emerald-800', 'Closed': 'bg-zinc-200 text-zinc-700' };
+    const prioBadge = p => `<span class="badge ${PRIO_CLS[String(p).slice(0, 2)] || PRIO_CLS.P4}">${esc(p)}</span>`;
+    const statusBadge = s => `<span class="badge ${STATUS_CLS[s] || 'bg-zinc-100'}">${esc(s)}</span>`;
+    const handlerBadge = t => t.handler_type === 'External'
+      ? `<span class="badge bg-amber-50 text-amber-800 ring-1 ring-amber-200" title="Dieskalasi ke pihak ketiga">⇄ ${esc(t.vendor_name || 'Vendor')}</span>`
+      : `<span class="badge bg-zinc-50 text-zinc-600 ring-1 ring-zinc-200">Internal</span>`;
+    function slaBadge(t) {
+      const s = sla(t);
+      if (DONE(t.status)) return s.met ? '<span class="badge bg-emerald-50 text-emerald-700">SLA ✓</span>' : '<span class="badge bg-rose-50 text-rose-700">SLA ✗</span>';
+      if (t.status === 'Waiting Vendor') return `<span class="badge bg-amber-50 text-amber-700" title="SLA dijeda selama menunggu vendor">⏸ ${s.remaining < 0 ? 'lewat ' : 'sisa '}${dur(s.remaining)}</span>`;
+      return s.overdue ? `<span class="badge bg-rose-600 text-white">Lewat ${dur(-s.remaining)}</span>`
+        : `<span class="badge ${s.remaining < s.limit * 0.25 ? 'bg-orange-100 text-orange-800' : 'bg-zinc-100 text-zinc-700'}">Sisa ${dur(s.remaining)}</span>`;
+    }
+
+    // ---------- navigation ----------
+    function go(view) { S.view = view; history.replaceState(null, '', '#' + view); render(); window.scrollTo(0, 0); }
+
+    function render() {
+      $('nav').innerHTML = Object.entries(VIEWS).map(([k, [label, icon]]) => {
+        const count = k === 'tickets' ? S.tickets.filter(t => !DONE(t.status)).length : 0;
+        return `<button class="nav-item" data-go="${k}" ${S.view === k ? 'aria-current="page"' : ''}><span aria-hidden="true" class="w-4 text-center">${icon}</span>${label}${count ? `<span class="ml-auto badge bg-blue-600 text-white">${count}</span>` : ''}</button>`;
+      }).join('');
+      $('view-title').textContent = VIEWS[S.view][0];
+      $('side-app-name').textContent = S.config.app_name || 'IT Helpdesk';
+      $('actor-name').textContent = S.actor;
+      ({ dashboard: viewDashboard, tickets: viewTickets, report: viewReport, vendors: viewVendors, logs: viewLogs, settings: viewSettings })[S.view]();
+    }
+
+    // ---------- DASHBOARD ----------
+    function viewDashboard() {
+      const active = S.tickets.filter(t => !DONE(t.status));
+      const month = new Date().toISOString().slice(0, 7);
+      const thisMonth = S.tickets.filter(t => String(t.created_at).startsWith(month));
+      const resolvedMonth = S.tickets.filter(t => DONE(t.status) && String(t.resolved_at).startsWith(month));
+      const overdue = active.filter(t => t.status !== 'Waiting Vendor' && sla(t).overdue);
+      const waitingVendor = active.filter(t => t.handler_type === 'External');
+      const etaLate = waitingVendor.filter(t => t.eta_date && String(t.eta_date).slice(0, 10) < new Date().toISOString().slice(0, 10));
+      const r = buildReport(month);
+      const queue = active.slice().sort((a, b) => (a.status === 'Waiting Vendor') - (b.status === 'Waiting Vendor') || sla(a).remaining - sla(b).remaining).slice(0, 8);
+
+      const stat = (label, value, sub, cls = '', go = '') => `
+        <button ${go} class="card p-4 text-left hover:border-zinc-300 transition ${cls}">
+          <p class="text-xs font-medium text-zinc-500">${label}</p>
+          <p class="text-2xl font-semibold mt-1 tabular-nums">${value}</p>
+          <p class="text-xs text-zinc-500 mt-0.5">${sub}</p>
+        </button>`;
+
+      $('view').innerHTML = `
+        <div class="grid grid-cols-2 lg:grid-cols-5 gap-3">
+          ${stat('Tiket aktif', active.length, `${active.filter(t => t.status === 'Open').length} belum disentuh`, '', 'data-quick="active"')}
+          ${stat('Lewat SLA', overdue.length, 'perlu segera ditangani', overdue.length ? '!border-rose-300 bg-rose-50' : '', 'data-quick="overdue"')}
+          ${stat('Di pihak ketiga', waitingVendor.length, etaLate.length ? `<span class="text-rose-600 font-medium">${etaLate.length} lewat ETA</span>` : 'semua sesuai ETA', '', 'data-quick="external"')}
+          ${stat('Masuk bulan ini', thisMonth.length, `${resolvedMonth.length} selesai bulan ini`, '', 'data-go="report"')}
+          ${stat('Kepatuhan SLA', r.s.slaRate == null ? '–' : r.s.slaRate + '%', r.s.internalResolvedRate == null ? 'belum ada tiket selesai' : `${r.s.internalResolvedRate}% selesai sendiri`, 'col-span-2 lg:col-span-1', 'data-go="report"')}
+        </div>
+        <section class="card">
+          <div class="flex items-center justify-between px-4 py-3 border-b border-zinc-100">
+            <h2 class="text-sm font-semibold">Antrean prioritas</h2>
+            <button class="btn-ghost !text-xs" data-go="tickets">Lihat semua →</button>
+          </div>
+          ${ticketTable(queue, 'Tidak ada tiket aktif. 🎉')}
+        </section>
+        ${etaLate.length ? `<section class="card border-amber-300">
+          <div class="px-4 py-3 border-b border-amber-100 bg-amber-50 rounded-t-xl"><h2 class="text-sm font-semibold text-amber-900">Eskalasi melewati ETA vendor — perlu di-follow up</h2></div>
+          ${ticketTable(etaLate)}</section>` : ''}`;
+    }
+
+    function ticketTable(rows, empty = 'Tidak ada tiket.') {
+      if (!rows.length) return `<p class="px-4 py-10 text-center text-sm text-zinc-500">${empty}</p>`;
+      return `<div class="overflow-x-auto"><table class="w-full text-sm">
+        <thead class="border-b border-zinc-100"><tr><th class="th">Tiket</th><th class="th">Masalah</th><th class="th">Pelapor</th><th class="th">Prioritas</th><th class="th">Penanganan</th><th class="th">Status</th><th class="th">SLA</th></tr></thead>
+        <tbody class="divide-y divide-zinc-100">${rows.map(t => `
+          <tr class="hover:bg-zinc-50 cursor-pointer" data-open="${esc(t.ticket_id)}" tabindex="0">
+            <td class="td whitespace-nowrap"><span class="font-mono text-xs font-bold">${esc(t.ticket_id)}</span><div class="text-xs text-zinc-500">${esc(t.created_at)}</div></td>
+            <td class="td min-w-[14rem]"><span class="text-xs text-zinc-500">${esc(t.category)}</span><div class="font-medium">${esc(t.subject)}</div></td>
+            <td class="td whitespace-nowrap">${esc(t.reporter_name)}<div class="text-xs text-zinc-500">${esc(t.department)}</div></td>
+            <td class="td">${prioBadge(t.priority)}</td>
+            <td class="td">${handlerBadge(t)}</td>
+            <td class="td">${statusBadge(t.status)}</td>
+            <td class="td">${slaBadge(t)}</td>
+          </tr>`).join('')}</tbody></table></div>`;
+    }
+
+    // ---------- TICKETS ----------
+    function filteredTickets() {
+      const f = S.f, q = f.q.toLowerCase();
+      return S.tickets.filter(t =>
+        (f.status === '' || (f.status === 'active' ? !DONE(t.status) : f.status === 'overdue' ? !DONE(t.status) && t.status !== 'Waiting Vendor' && sla(t).overdue : t.status === f.status)) &&
+        (!f.priority || t.priority === f.priority) && (!f.handler || t.handler_type === f.handler) && (!f.category || t.category === f.category) &&
+        (!q || [t.ticket_id, t.reporter_name, t.department, t.subject, t.description, t.vendor_name, t.contact].join(' ').toLowerCase().includes(q)));
+    }
+
+    function viewTickets() {
+      const opt = (arr, sel, all) => `<option value="">${all}</option>` + arr.map(v => `<option ${v === sel ? 'selected' : ''}>${esc(v)}</option>`).join('');
+      const f = S.f;
+      $('view').innerHTML = `
+        <div class="card p-3 grid grid-cols-2 md:grid-cols-6 gap-2 no-print">
+          <input id="f-q" class="inp col-span-2" placeholder="Cari ID, nama, judul, vendor…" value="${esc(f.q)}" aria-label="Cari" />
+          <select class="inp" data-filter="status" aria-label="Status">
+            <option value="active" ${f.status === 'active' ? 'selected' : ''}>Aktif (belum selesai)</option>
+            <option value="overdue" ${f.status === 'overdue' ? 'selected' : ''}>Lewat SLA</option>
+            ${opt(STATUSES, f.status, 'Semua status')}
+          </select>
+          <select class="inp" data-filter="priority" aria-label="Prioritas">${opt(PRIORITIES, f.priority, 'Semua prioritas')}</select>
+          <select class="inp" data-filter="handler" aria-label="Penanganan">
+            <option value="">Internal & vendor</option>
+            <option value="Internal" ${f.handler === 'Internal' ? 'selected' : ''}>Handle sendiri</option>
+            <option value="External" ${f.handler === 'External' ? 'selected' : ''}>Eskalasi pihak ketiga</option>
+          </select>
+          <select class="inp" data-filter="category" aria-label="Kategori">${opt(S.config.categories || [], f.category, 'Semua kategori')}</select>
+        </div>
+        <section class="card" id="ticket-list"></section>`;
+      renderTicketList();
+      $('f-q').addEventListener('input', e => { S.f.q = e.target.value; renderTicketList(); });
+    }
+    function renderTicketList() {
+      const rows = filteredTickets();
+      $('ticket-list').innerHTML = `<div class="px-4 py-2.5 border-b border-zinc-100 text-xs text-zinc-500">${rows.length} tiket</div>` + ticketTable(rows, 'Tidak ada tiket sesuai filter.');
+    }
+
+    // ---------- DETAIL TIKET ----------
+    function openTicket(id) {
+      const t = S.tickets.find(x => x.ticket_id === id);
+      if (!t) { $('drawer').close(); return; }
+      S.activeId = id;
+      const s = sla(t);
+      const logs = S.logs.filter(l => l.ticket_id === id).reverse();
+      const wa = waLink(t.contact);
+      const sel = (name, arr, val, extra = '') => `<select name="${name}" class="inp" ${extra}>${arr.map(v => `<option ${v === val ? 'selected' : ''}>${esc(v)}</option>`).join('')}</select>`;
+      const withCurrent = (arr, v) => v && !arr.includes(v) ? [...arr, v] : arr;
+      const ext = t.handler_type === 'External';
+      const ACT = { CREATE: 'bg-sky-500', ESCALATE: 'bg-amber-500', 'DE-ESCALATE': 'bg-amber-300', UPDATE: 'bg-blue-500', COMMENT: 'bg-zinc-400', NOTE: 'bg-violet-400', REOPEN: 'bg-rose-400' };
+
+      $('drawer-body').innerHTML = `
+        <div class="sticky top-0 z-10 bg-white border-b border-zinc-200 px-5 py-4 flex items-start justify-between gap-3">
+          <div class="min-w-0">
+            <p class="font-mono text-xs font-bold text-blue-700">${esc(t.ticket_id)} <span class="font-sans font-normal text-zinc-500">· ${esc(t.source || 'Form Online')}</span></p>
+            <h2 id="d-title" class="text-lg font-semibold leading-snug">${esc(t.subject)}</h2>
+            <div class="flex flex-wrap gap-1.5 mt-2">${statusBadge(t.status)} ${prioBadge(t.priority)} ${handlerBadge(t)} ${slaBadge(t)}</div>
+          </div>
+          <button class="btn-ghost shrink-0" data-action="close-dialog" aria-label="Tutup">✕</button>
+        </div>
+
+        <div class="p-5 space-y-6">
+          <section class="grid grid-cols-2 gap-x-4 gap-y-3 text-sm">
+            <div><p class="lbl">Pelapor</p><p>${esc(t.reporter_name)} <span class="text-zinc-500">· ${esc(t.department)}</span></p></div>
+            <div><p class="lbl">Kontak</p><p>${esc(t.contact)} ${wa ? `<a class="text-emerald-700 font-medium hover:underline" href="${esc(wa)}" target="_blank" rel="noopener">WhatsApp ↗</a>` : t.contact && String(t.contact).includes('@') ? `<a class="text-blue-700 hover:underline" href="mailto:${esc(t.contact)}">Email ↗</a>` : ''}</p></div>
+            <div><p class="lbl">Kategori · Dampak · Urgensi</p><p>${esc(t.category)} · ${esc(t.impact_level)} · ${esc(t.urgency_level)}</p></div>
+            <div><p class="lbl">SLA (${dur(s.limit)})</p><p>${DONE(t.status) ? `Selesai dalam ${dur(s.net)} bersih` : `Berjalan ${dur(s.net)} bersih`}${s.wait >= 1 / 60 ? ` <span class="text-zinc-500">(dijeda ${dur(s.wait)} tunggu vendor)</span>` : ''}</p></div>
+            <div><p class="lbl">Masuk</p><p>${esc(t.created_at)}</p></div>
+            <div><p class="lbl">Respon pertama · Selesai</p><p>${esc(t.first_response_at || '-')} · ${esc(t.resolved_at || '-')}</p></div>
+            <div class="col-span-2"><p class="lbl">Deskripsi</p><p class="whitespace-pre-line bg-zinc-50 border border-zinc-200 rounded-md p-3">${esc(t.description || '(tidak ada deskripsi)')}</p>
+              ${t.media_url ? `<a href="${esc(t.media_url)}" target="_blank" rel="noopener" class="inline-block mt-2 text-sm font-medium text-blue-700 hover:underline">📎 Buka lampiran ↗</a>` : ''}</div>
+          </section>
+
+          <form id="update-form" class="card p-4 space-y-4">
+            <h3 class="text-sm font-semibold">Penanganan</h3>
+            <div class="grid grid-cols-2 gap-3">
+              <label><span class="lbl">Status</span>${sel('status', STATUSES, t.status)}</label>
+              <label><span class="lbl">Prioritas</span>${sel('priority', PRIORITIES, t.priority)}</label>
+            </div>
+            <fieldset>
+              <legend class="lbl">Ditangani oleh</legend>
+              <div class="grid grid-cols-2 gap-2" role="radiogroup">
+                <label class="flex items-center gap-2 rounded-md border px-3 py-2 text-sm cursor-pointer has-[:checked]:border-blue-600 has-[:checked]:bg-blue-50"><input type="radio" name="handler_type" value="Internal" ${!ext ? 'checked' : ''} /> Handle sendiri</label>
+                <label class="flex items-center gap-2 rounded-md border px-3 py-2 text-sm cursor-pointer has-[:checked]:border-amber-500 has-[:checked]:bg-amber-50"><input type="radio" name="handler_type" value="External" ${ext ? 'checked' : ''} /> Eskalasi pihak ketiga</label>
+              </div>
+            </fieldset>
+            <div id="vendor-fields" class="${ext ? '' : 'hidden'} grid grid-cols-2 gap-3 rounded-md border border-amber-200 bg-amber-50/60 p-3">
+              <label class="col-span-2 sm:col-span-1"><span class="lbl">Vendor *</span>
+                <select name="vendor_name" class="inp"><option value="">Pilih vendor…</option>${withCurrent(S.vendors.map(v => v.vendor_name), t.vendor_name).map(v => `<option ${v === t.vendor_name ? 'selected' : ''}>${esc(v)}</option>`).join('')}</select></label>
+              <label class="col-span-2 sm:col-span-1"><span class="lbl">No. tiket / ref vendor</span><input name="vendor_ref" class="inp" value="${esc(t.vendor_ref)}" /></label>
+              <label><span class="lbl">Estimasi selesai (ETA)</span><input name="eta_date" type="date" class="inp" value="${esc(String(t.eta_date || '').slice(0, 10))}" /></label>
+              <label><span class="lbl">Biaya eksternal (Rp)</span><input name="external_cost" type="number" min="0" step="1000" class="inp" value="${esc(t.external_cost || 0)}" /></label>
+              <label class="col-span-2"><span class="lbl">Jam tunggu vendor <span class="font-normal text-zinc-500">(terisi otomatis selama status "Waiting Vendor"; boleh dikoreksi)</span></span><input name="vendor_wait_hours" type="number" min="0" step="0.1" class="inp" value="${esc(t.vendor_wait_hours || 0)}" /></label>
+              ${t.escalated_at ? `<p class="col-span-2 text-xs text-amber-800">Dieskalasi sejak ${esc(t.escalated_at)}</p>` : ''}
+            </div>
+            <label class="block"><span class="lbl">Akar masalah (untuk laporan)</span>
+              <select name="root_cause_tag" class="inp"><option value="">—</option>${withCurrent(S.config.root_causes || [], t.root_cause_tag).map(v => `<option ${v === t.root_cause_tag ? 'selected' : ''}>${esc(v)}</option>`).join('')}</select></label>
+            <label class="block"><span class="lbl">Catatan solusi <span class="font-normal text-zinc-500">(terlihat oleh pelapor)</span></span><textarea name="resolution_note" rows="2" class="inp">${esc(t.resolution_note)}</textarea></label>
+            <label class="block"><span class="lbl">Catatan progres untuk log</span><input name="comment" class="inp" placeholder="cth: Sudah cek kabel LAN, ganti port switch" /></label>
+
+            <details class="rounded-md border border-zinc-200">
+              <summary class="cursor-pointer px-3 py-2 text-sm font-medium">Koreksi data pelapor & kendala</summary>
+              <div class="grid grid-cols-2 gap-3 p-3 pt-1">
+                <label><span class="lbl">Nama pelapor</span><input name="reporter_name" class="inp" value="${esc(t.reporter_name)}" /></label>
+                <label><span class="lbl">Departemen</span>${sel('department', withCurrent(S.config.departments || [], t.department), t.department)}</label>
+                <label><span class="lbl">Kontak</span><input name="contact" class="inp" value="${esc(t.contact)}" /></label>
+                <label><span class="lbl">Kategori</span>${sel('category', withCurrent(S.config.categories || [], t.category), t.category)}</label>
+                <label class="col-span-2"><span class="lbl">Judul</span><input name="subject" class="inp" value="${esc(t.subject)}" /></label>
+                <label class="col-span-2"><span class="lbl">Deskripsi</span><textarea name="description" rows="3" class="inp">${esc(t.description)}</textarea></label>
+              </div>
+            </details>
+            <div class="flex justify-end"><button class="btn-primary">Simpan perubahan</button></div>
+          </form>
+
+          <section class="space-y-3">
+            <h3 class="text-sm font-semibold">Riwayat & komentar</h3>
+            <form id="comment-form" class="flex flex-col sm:flex-row gap-2">
+              <input name="comment" required class="inp flex-1" placeholder="Tulis komentar…" aria-label="Komentar" />
+              <label class="flex items-center gap-1.5 text-xs text-zinc-600 whitespace-nowrap"><input type="checkbox" name="internal" /> Internal saja</label>
+              <button class="btn-dark">Kirim</button>
+            </form>
+            <ol class="border-l border-zinc-200 ml-1.5 space-y-4">${logs.map(l => `
+              <li class="relative pl-5">
+                <span class="absolute -left-[5px] top-1.5 h-2.5 w-2.5 rounded-full ring-2 ring-white ${ACT[l.action_type] || 'bg-zinc-400'}"></span>
+                <p class="text-xs text-zinc-500">${esc(l.timestamp)} · <strong class="text-zinc-700">${esc(l.actor)}</strong> · ${esc(l.action_type)}${l.old_status !== l.new_status && l.new_status ? ` · ${esc(l.old_status || '–')} → ${esc(l.new_status)}` : ''}${l.action_type === 'NOTE' ? ' · <span class="text-violet-700">internal</span>' : ''}</p>
+                <p class="text-sm whitespace-pre-line">${esc(l.comment)}</p>
+              </li>`).join('') || '<li class="pl-5 text-sm text-zinc-500">Belum ada riwayat.</li>'}</ol>
+          </section>
+
+          <details class="rounded-md border border-rose-200">
+            <summary class="cursor-pointer px-3 py-2 text-sm font-medium text-rose-700">Hapus tiket</summary>
+            <form id="delete-form" class="p-3 pt-1 space-y-2">
+              <p class="text-xs text-zinc-600">Tiket dihapus dari daftar. Salinan datanya tetap tersimpan di Log Aktivitas.</p>
+              <input name="reason" required class="inp" placeholder="Alasan (cth: tiket duplikat)" />
+              <input name="confirm_id" required class="inp font-mono" placeholder="Ketik ${esc(t.ticket_id)} untuk konfirmasi" autocomplete="off" />
+              <button class="btn-danger">Hapus permanen</button>
+            </form>
+          </details>
+        </div>`;
+
+      const uf = $('update-form');
+      uf.addEventListener('change', e => { if (e.target.name === 'handler_type') $('vendor-fields').classList.toggle('hidden', e.target.value !== 'External'); });
+      uf.addEventListener('submit', async e => {
+        e.preventDefault();
+        const data = Object.fromEntries(new FormData(uf));
+        if (data.handler_type === 'External' && !data.vendor_name) return toast('Pilih vendor untuk eskalasi.', 'err');
+        if (data.handler_type === 'Internal') ['vendor_name', 'vendor_ref', 'eta_date'].forEach(k => delete data[k]);
+        if (DONE(data.status) && !data.resolution_note.trim() && !confirm('Catatan solusi masih kosong. Tetap tandai selesai?')) return;
+        await mutate(uf.querySelector('button:not([type])'), 'updateTicket', { ticket_id: id, ...data }, 'Tiket disimpan.');
+      });
+      $('comment-form').addEventListener('submit', async e => {
+        e.preventDefault();
+        const fd = new FormData(e.target);
+        await mutate(e.target.querySelector('button'), 'addComment', { ticket_id: id, comment: fd.get('comment'), internal: !!fd.get('internal') }, 'Komentar ditambahkan.');
+      });
+      $('delete-form').addEventListener('submit', async e => {
+        e.preventDefault();
+        const fd = new FormData(e.target);
+        if (fd.get('confirm_id').trim() !== id) return toast('Ketik ID tiket persis untuk konfirmasi.', 'err');
+        await mutate(e.target.querySelector('button'), 'deleteTicket', { ticket_id: id, confirm_id: fd.get('confirm_id').trim(), reason: fd.get('reason') }, 'Tiket dihapus.');
+        $('drawer').close();
+      });
+      if (!$('drawer').open) $('drawer').showModal();
+    }
+
+    // ---------- LAPORAN KINERJA ----------
+    /** period: 'YYYY-MM' | 'YYYY' | 'ALL' | 'RANGE' (pakai S.range.from..to, inklusif) */
+    function buildReport(period, tickets = S.tickets) {
+      const inP = period === 'ALL' ? () => true
+        : period === 'RANGE' ? t => { const d = String(t.created_at).slice(0, 10); return d >= S.range.from && d <= S.range.to; }
+        : t => String(t.created_at).startsWith(period);
+      const T = tickets.filter(inP);
+      const done = T.filter(t => DONE(t.status));
+      const internal = T.filter(t => t.handler_type !== 'External');
+      const external = T.filter(t => t.handler_type === 'External');
+      const slaEval = done.map(sla);
+      const avg = arr => arr.length ? arr.reduce((a, b) => a + b, 0) / arr.length : null;
+      const resp = T.filter(t => t.first_response_at).map(t => (parseDate(t.first_response_at) - parseDate(t.created_at)) / 36e5).filter(h => h >= 0);
+      const gross = done.filter(t => t.resolved_at).map(t => (parseDate(t.resolved_at) - parseDate(t.created_at)) / 36e5).filter(h => h >= 0);
+      const net = done.map(t => sla(t).net);
+      const count = key => T.reduce((m, t) => { const k = t[key] || '(kosong)'; m[k] = (m[k] || 0) + 1; return m; }, {});
+      const vendors = {};
+      external.forEach(t => {
+        const v = vendors[t.vendor_name || '-'] ||= { count: 0, done: 0, cost: 0, wait: 0, late: 0 };
+        v.count++; v.cost += Number(t.external_cost || 0); v.wait += sla(t).wait || 0;
+        if (DONE(t.status)) v.done++;
+        if (t.eta_date && (DONE(t.status) ? String(t.resolved_at).slice(0, 10) : new Date().toISOString().slice(0, 10)) > String(t.eta_date).slice(0, 10)) v.late++;
+      });
+      const months = {};
+      T.forEach(t => {
+        const m = months[String(t.created_at).slice(0, 7)] ||= { in: 0, done: 0, internal: 0, external: 0, slaMet: 0, slaN: 0 };
+        m.in++; t.handler_type === 'External' ? m.external++ : m.internal++;
+        if (DONE(t.status)) { m.done++; m.slaN++; if (sla(t).met) m.slaMet++; }
+      });
+      const doneInternal = done.filter(t => t.handler_type !== 'External').length;
+      return {
+        T, done, months, vendors,
+        byCategory: count('category'), byPriority: count('priority'), byDept: count('department'),
+        rootCauses: Object.entries(T.reduce((m, t) => { if (t.root_cause_tag) m[t.root_cause_tag] = (m[t.root_cause_tag] || 0) + 1; return m; }, {})).sort((a, b) => b[1] - a[1]),
+        s: {
+          total: T.length, done: done.length, open: T.length - done.length,
+          resolutionRate: T.length ? Math.round(done.length / T.length * 100) : 0,
+          internal: internal.length, external: external.length,
+          internalRate: T.length ? Math.round(internal.length / T.length * 100) : 0,
+          doneInternal, internalResolvedRate: done.length ? Math.round(doneInternal / done.length * 100) : null,
+          slaRate: slaEval.length ? Math.round(slaEval.filter(x => x.met).length / slaEval.length * 100) : null,
+          avgResp: avg(resp), avgGross: avg(gross), avgNet: avg(net),
+          cost: T.reduce((a, t) => a + Number(t.external_cost || 0), 0)
+        }
+      };
+    }
+
+    const fmtDay = d => new Date(d + 'T00:00').toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
+    const periodKey = () => S.period === 'RANGE' ? `${S.range.from}_sd_${S.range.to}` : S.period;
+    function periodLabel(p) { return p === 'RANGE' ? `${fmtDay(S.range.from)} – ${fmtDay(S.range.to)}` : p === 'ALL' ? 'Semua waktu' : p.length === 4 ? 'Tahun ' + p : new Date(p + '-01T00:00').toLocaleDateString('id-ID', { month: 'long', year: 'numeric' }); }
+
+    function viewReport() {
+      const monthsSet = new Set(S.tickets.map(t => String(t.created_at).slice(0, 7)).filter(Boolean));
+      monthsSet.add(new Date().toISOString().slice(0, 7));
+      const months = [...monthsSet].sort().reverse();
+      const years = [...new Set(months.map(m => m.slice(0, 4)))];
+      const p = S.period;
+      const r = buildReport(p);
+      const s = r.s;
+      const bars = obj => {
+        const entries = Object.entries(obj).sort((a, b) => b[1] - a[1]);
+        const max = Math.max(1, ...entries.map(e => e[1]));
+        return entries.map(([k, v]) => `<div class="text-sm"><div class="flex justify-between mb-1"><span>${esc(k)}</span><span class="font-semibold tabular-nums">${v}</span></div><div class="h-2 rounded-full bg-zinc-100"><div class="h-2 rounded-full bg-blue-600" style="width:${Math.round(v / max * 100)}%"></div></div></div>`).join('') || '<p class="text-sm text-zinc-500">Belum ada data.</p>';
+      };
+      const kpi = (label, value, sub = '', tone = '') => `<div class="card p-4 ${tone}"><p class="text-xs font-medium text-zinc-500">${label}</p><p class="text-2xl font-semibold mt-1 tabular-nums">${value}</p><p class="text-xs text-zinc-500 mt-0.5">${sub}</p></div>`;
+      const monthRows = Object.entries(r.months).sort().map(([m, v]) => `<tr><td class="td">${monthLabel(m)}</td><td class="td tabular-nums">${v.in}</td><td class="td tabular-nums">${v.done}</td><td class="td tabular-nums">${v.internal}</td><td class="td tabular-nums">${v.external}</td><td class="td tabular-nums">${v.slaN ? Math.round(v.slaMet / v.slaN * 100) + '%' : '–'}</td></tr>`).join('');
+      const vendorRows = Object.entries(r.vendors).map(([n, v]) => `<tr><td class="td font-medium">${esc(n)}</td><td class="td tabular-nums">${v.count}</td><td class="td tabular-nums">${v.done}</td><td class="td tabular-nums">${dur(v.wait)}</td><td class="td tabular-nums ${v.late ? 'text-rose-700 font-medium' : ''}">${v.late}</td><td class="td tabular-nums">${rp(v.cost)}</td></tr>`).join('');
+
+      $('view').innerHTML = `
+        <div class="card p-3 flex flex-wrap items-center justify-between gap-2 no-print">
+          <label class="flex items-center gap-2 text-sm"><span class="font-medium">Periode</span>
+            <select id="period" class="inp !w-auto">
+              <optgroup label="Bulan">${months.map(m => `<option value="${m}" ${m === p ? 'selected' : ''}>${periodLabel(m)}</option>`).join('')}</optgroup>
+              <optgroup label="Tahun">${years.map(y => `<option value="${y}" ${y === p ? 'selected' : ''}>Tahun ${y}</option>`).join('')}</optgroup>
+              <option value="ALL" ${p === 'ALL' ? 'selected' : ''}>Semua waktu</option>
+              <option value="RANGE" ${p === 'RANGE' ? 'selected' : ''}>Rentang tanggal…</option>
+            </select></label>
+          ${p === 'RANGE' ? `<div class="flex flex-wrap items-center gap-2 text-sm">
+            <label class="flex items-center gap-1.5"><span class="text-zinc-500">Dari</span><input type="date" id="range-from" class="inp !w-auto" value="${S.range.from}" max="${S.range.to}" /></label>
+            <label class="flex items-center gap-1.5"><span class="text-zinc-500">s/d</span><input type="date" id="range-to" class="inp !w-auto" value="${S.range.to}" min="${S.range.from}" /></label>
+            <button class="btn-ghost !text-xs" data-range="7">7 hari</button>
+            <button class="btn-ghost !text-xs" data-range="30">30 hari</button>
+            <button class="btn-ghost !text-xs" data-range="90">90 hari</button>
+          </div>` : ''}
+          <div class="flex gap-2">
+            <button class="btn-outline" data-action="export-csv">Export CSV</button>
+            <button class="btn-dark" data-action="print">Unduh PDF / Cetak</button>
+          </div>
+        </div>
+
+        <div class="card p-5">
+          <p class="text-xs font-medium uppercase tracking-wide text-zinc-500">Laporan kinerja IT Helpdesk</p>
+          <h2 class="text-xl font-semibold">${esc(periodLabel(p))}</h2>
+          <p class="text-sm text-zinc-500">Disusun oleh ${esc(S.actor)} · dicetak ${new Date().toLocaleString('id-ID')}</p>
+        </div>
+
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+          ${kpi('Tiket masuk', s.total, `${s.done} selesai · ${s.open} masih aktif`)}
+          ${kpi('Tingkat penyelesaian', s.resolutionRate + '%', 'tiket selesai / tiket masuk', 'bg-emerald-50/60 !border-emerald-200')}
+          ${kpi('Diselesaikan sendiri', s.internalResolvedRate == null ? '–' : s.internalResolvedRate + '%', `${s.doneInternal} dari ${s.done} tiket selesai tanpa vendor`, 'bg-blue-50/60 !border-blue-200')}
+          ${kpi('Kepatuhan SLA', s.slaRate == null ? '–' : s.slaRate + '%', 'waktu tunggu vendor tidak dihitung')}
+          ${kpi('Rata-rata respon awal', s.avgResp == null ? '–' : dur(s.avgResp), 'tiket masuk → pertama ditangani')}
+          ${kpi('Rata-rata penyelesaian (net)', s.avgNet == null ? '–' : dur(s.avgNet), `gross ${s.avgGross == null ? '–' : dur(s.avgGross)} termasuk tunggu vendor`)}
+          ${kpi('Eskalasi pihak ketiga', s.external, `${s.internal} tiket ditangani internal`, 'bg-amber-50/60 !border-amber-200')}
+          ${kpi('Biaya eksternal', rp(s.cost), 'sparepart / jasa vendor')}
+        </div>
+
+        ${Object.keys(r.months).length > 1 ? `<section class="card"><h3 class="px-4 pt-4 text-sm font-semibold">Tren per bulan</h3><div class="overflow-x-auto"><table class="w-full text-sm"><thead><tr><th class="th">Bulan</th><th class="th">Masuk</th><th class="th">Selesai</th><th class="th">Internal</th><th class="th">Eskalasi</th><th class="th">SLA</th></tr></thead><tbody class="divide-y divide-zinc-100">${monthRows}</tbody></table></div></section>` : ''}
+
+        <div class="grid md:grid-cols-3 gap-3">
+          <section class="card p-4 space-y-3"><h3 class="text-sm font-semibold">Per kategori</h3>${bars(r.byCategory)}</section>
+          <section class="card p-4 space-y-3"><h3 class="text-sm font-semibold">Per prioritas</h3>${bars(r.byPriority)}</section>
+          <section class="card p-4 space-y-3"><h3 class="text-sm font-semibold">Per departemen</h3>${bars(r.byDept)}</section>
+        </div>
+
+        <div class="grid md:grid-cols-2 gap-3">
+          <section class="card p-4"><h3 class="text-sm font-semibold mb-3">Akar masalah terbanyak</h3>
+            ${r.rootCauses.length ? `<ol class="space-y-1.5 text-sm">${r.rootCauses.map(([k, v], i) => `<li class="flex justify-between"><span>${i + 1}. ${esc(k)}</span><span class="font-semibold tabular-nums">${v}×</span></li>`).join('')}</ol>` : '<p class="text-sm text-zinc-500">Isi "Akar masalah" saat menutup tiket agar muncul di sini.</p>'}</section>
+          <section class="card"><h3 class="px-4 pt-4 text-sm font-semibold">Evaluasi vendor / pihak ketiga</h3>
+            ${vendorRows ? `<div class="overflow-x-auto"><table class="w-full text-sm"><thead><tr><th class="th">Vendor</th><th class="th">Tiket</th><th class="th">Selesai</th><th class="th">Tunggu</th><th class="th">Lewat ETA</th><th class="th">Biaya</th></tr></thead><tbody class="divide-y divide-zinc-100">${vendorRows}</tbody></table></div>` : '<p class="px-4 pb-4 pt-2 text-sm text-zinc-500">Tidak ada eskalasi pada periode ini.</p>'}</section>
+        </div>
+
+        <section class="card"><h3 class="px-4 pt-4 text-sm font-semibold">Rincian tiket (${r.T.length})</h3>
+          <div class="overflow-x-auto"><table class="w-full text-sm">
+            <thead><tr><th class="th">Tiket</th><th class="th">Masalah</th><th class="th">Pelapor</th><th class="th">Penanganan</th><th class="th">Status</th><th class="th">Durasi net</th><th class="th">SLA</th></tr></thead>
+            <tbody class="divide-y divide-zinc-100">${r.T.map(t => { const x = sla(t); return `<tr class="cursor-pointer hover:bg-zinc-50" data-open="${esc(t.ticket_id)}"><td class="td font-mono text-xs whitespace-nowrap">${esc(t.ticket_id)}<div class="font-sans text-zinc-500">${esc(String(t.created_at).slice(0, 10))}</div></td><td class="td">${esc(t.subject)}<div class="text-xs text-zinc-500">${esc(t.category)}${t.root_cause_tag ? ' · ' + esc(t.root_cause_tag) : ''}</div></td><td class="td">${esc(t.reporter_name)}<div class="text-xs text-zinc-500">${esc(t.department)}</div></td><td class="td">${handlerBadge(t)}</td><td class="td">${statusBadge(t.status)}</td><td class="td tabular-nums">${dur(x.net)}</td><td class="td">${DONE(t.status) ? (x.met ? '✓' : '✗') : '–'}</td></tr>`; }).join('') || '<tr><td class="td text-zinc-500" colspan="7">Tidak ada tiket.</td></tr>'}</tbody>
+          </table></div></section>`;
+      $('period').addEventListener('change', e => { S.period = e.target.value; viewReport(); });
+      if (p === 'RANGE') {
+        const setRange = (from, to) => { S.range = from <= to ? { from, to } : { from: to, to: from }; viewReport(); };
+        $('range-from').addEventListener('change', e => e.target.value && setRange(e.target.value, S.range.to));
+        $('range-to').addEventListener('change', e => e.target.value && setRange(S.range.from, e.target.value));
+        document.querySelectorAll('[data-range]').forEach(b => b.addEventListener('click', () => {
+          const d = new Date(); d.setDate(d.getDate() - Number(b.dataset.range) + 1);
+          setRange(localDate(d), localDate(new Date()));
+        }));
+      }
+    }
+
+    function download(name, content, type) {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([content], { type }));
+      a.download = name; a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    }
+
+    function exportCsv() {
+      const rows = buildReport(S.period).T;
+      if (!rows.length) return toast('Tidak ada tiket pada periode ini.', 'err');
+      const cols = Object.keys(rows[0]);
+      // Awali ' untuk sel yang bisa dibaca Excel sebagai formula
+      const cell = v => { let s = String(v ?? ''); if (/^[=+\-@]/.test(s)) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; };
+      const csv = '\ufeff' + [cols.join(','), ...rows.map(t => cols.map(c => cell(t[c])).join(','))].join('\n');
+      download(`helpdesk_${periodKey()}.csv`, csv, 'text/csv;charset=utf-8');
+    }
+
+    // ---------- VENDORS ----------
+    function viewVendors() {
+      const usage = n => S.tickets.filter(t => t.handler_type === 'External' && t.vendor_name === n);
+      $('view').innerHTML = `
+        <form id="vendor-form" class="card p-4 grid grid-cols-2 lg:grid-cols-5 gap-3 items-end">
+          <input type="hidden" name="vendor_id" />
+          <label class="col-span-2 lg:col-span-1"><span class="lbl">Nama vendor *</span><input name="vendor_name" required class="inp" /></label>
+          <label><span class="lbl">Spesialisasi</span><input name="specialty" class="inp" placeholder="ISP / Printer" /></label>
+          <label><span class="lbl">Kontak PIC</span><input name="pic_contact" class="inp" /></label>
+          <label><span class="lbl">Catatan SLA / garansi</span><input name="sla_note" class="inp" /></label>
+          <div class="flex gap-2"><button class="btn-primary flex-1" id="vendor-submit">+ Tambah</button><button type="button" class="btn-ghost hidden" id="vendor-cancel">Batal</button></div>
+        </form>
+        <section class="card overflow-x-auto"><table class="w-full text-sm">
+          <thead class="border-b border-zinc-100"><tr><th class="th">ID</th><th class="th">Vendor</th><th class="th">Spesialisasi</th><th class="th">PIC</th><th class="th">SLA</th><th class="th">Tiket aktif / total</th><th class="th"></th></tr></thead>
+          <tbody class="divide-y divide-zinc-100">${S.vendors.map(v => { const u = usage(v.vendor_name); return `<tr>
+            <td class="td font-mono text-xs">${esc(v.vendor_id)}</td><td class="td font-medium">${esc(v.vendor_name)}</td><td class="td">${esc(v.specialty)}</td>
+            <td class="td">${esc(v.pic_contact)} ${waLink(v.pic_contact) ? `<a class="text-emerald-700 text-xs hover:underline" target="_blank" rel="noopener" href="${esc(waLink(v.pic_contact))}">WA ↗</a>` : ''}</td>
+            <td class="td">${esc(v.sla_note)}</td>
+            <td class="td"><button class="text-blue-700 hover:underline tabular-nums" data-vendor-tickets="${esc(v.vendor_name)}">${u.filter(t => !DONE(t.status)).length} / ${u.length}</button></td>
+            <td class="td text-right whitespace-nowrap"><button class="btn-ghost !text-xs" data-edit-vendor="${esc(v.vendor_id)}">Edit</button><button class="btn-ghost !text-xs !text-rose-700" data-del-vendor="${esc(v.vendor_id)}">Hapus</button></td>
+          </tr>`; }).join('') || '<tr><td colspan="7" class="td text-center text-zinc-500 py-8">Belum ada vendor.</td></tr>'}</tbody></table></section>`;
+      const f = $('vendor-form');
+      const reset = () => { f.reset(); f.vendor_id.value = ''; $('vendor-submit').textContent = '+ Tambah'; $('vendor-cancel').classList.add('hidden'); };
+      $('vendor-cancel').onclick = reset;
+      f.addEventListener('submit', async e => {
+        e.preventDefault();
+        await mutate($('vendor-submit'), 'saveVendor', Object.fromEntries(new FormData(f)), 'Vendor disimpan.');
+      });
+    }
+
+    // ---------- LOGS ----------
+    function viewLogs() {
+      $('view').innerHTML = `
+        <div class="card p-3 grid grid-cols-1 sm:grid-cols-3 gap-2">
+          <input id="log-q" class="inp sm:col-span-2" placeholder="Cari tiket, aktor, isi…" aria-label="Cari log" />
+          <select id="log-type" class="inp" aria-label="Jenis"><option value="">Semua aktivitas</option>${['CREATE', 'UPDATE', 'ESCALATE', 'DE-ESCALATE', 'COMMENT', 'NOTE', 'REOPEN', 'DELETE', 'CONFIG'].map(a => `<option>${a}</option>`).join('')}</select>
+        </div>
+        <section class="card overflow-x-auto" id="log-list"></section>`;
+      const draw = () => {
+        const q = $('log-q').value.toLowerCase(), ty = $('log-type').value;
+        const rows = S.logs.slice().reverse().filter(l => (!ty || l.action_type === ty) && (!q || Object.values(l).join(' ').toLowerCase().includes(q))).slice(0, 500);
+        $('log-list').innerHTML = `<table class="w-full text-sm"><thead class="border-b border-zinc-100"><tr><th class="th">Waktu</th><th class="th">Tiket</th><th class="th">Aktor</th><th class="th">Aksi</th><th class="th">Status</th><th class="th">Keterangan</th></tr></thead>
+          <tbody class="divide-y divide-zinc-100">${rows.map(l => {
+            const c = String(l.comment || ''), long = c.length > 160;
+            return `<tr><td class="td whitespace-nowrap text-xs">${esc(l.timestamp)}</td>
+              <td class="td">${S.tickets.some(t => t.ticket_id === l.ticket_id) ? `<button class="font-mono text-xs text-blue-700 hover:underline" data-open="${esc(l.ticket_id)}">${esc(l.ticket_id)}</button>` : `<span class="font-mono text-xs">${esc(l.ticket_id)}</span>`}</td>
+              <td class="td whitespace-nowrap">${esc(l.actor)}</td><td class="td"><span class="badge bg-zinc-100 text-zinc-700">${esc(l.action_type)}</span></td>
+              <td class="td whitespace-nowrap text-xs">${l.new_status && l.old_status !== l.new_status ? esc(l.old_status || '–') + ' → ' + esc(l.new_status) : esc(l.new_status)}</td>
+              <td class="td">${long ? `<details><summary class="cursor-pointer">${esc(c.slice(0, 160))}…</summary><p class="break-all text-xs mt-1">${esc(c)}</p></details>` : esc(c)}</td></tr>`;
+          }).join('') || '<tr><td colspan="6" class="td text-center text-zinc-500 py-8">Tidak ada log.</td></tr>'}</tbody></table>`;
+      };
+      $('log-q').addEventListener('input', draw);
+      $('log-type').addEventListener('change', draw);
+      draw();
+    }
+
+    // ---------- SETTINGS ----------
+    function viewSettings() {
+      const c = S.config;
+      const lines = a => esc((a || []).join('\n'));
+      $('view').innerHTML = `
+        <div class="grid lg:grid-cols-2 gap-4 items-start">
+          <form id="profile-form" class="card p-5 space-y-3">
+            <h2 class="text-sm font-semibold">Profil di perangkat ini</h2>
+            <label class="block"><span class="lbl">Nama Anda (tercatat di log & laporan)</span><input name="actor" class="inp" value="${esc(S.actor)}" /></label>
+            <button class="btn-dark">Simpan</button>
+          </form>
+
+          <form id="pin-form" class="card p-5 space-y-3">
+            <h2 class="text-sm font-semibold">Ganti PIN Admin</h2>
+            <div class="grid grid-cols-2 gap-3">
+              <label><span class="lbl">PIN baru (6–12 angka)</span><input name="new_pin" type="password" inputmode="numeric" pattern="\\d{6,12}" required class="inp" autocomplete="new-password" /></label>
+              <label><span class="lbl">Ulangi PIN baru</span><input name="new_pin2" type="password" inputmode="numeric" required class="inp" autocomplete="new-password" /></label>
+            </div>
+            <button class="btn-dark">Ganti PIN</button>
+          </form>
+
+          <form id="config-form" class="card p-5 space-y-3 lg:row-span-2">
+            <h2 class="text-sm font-semibold">Master data</h2>
+            <label class="block"><span class="lbl">Nama aplikasi</span><input name="app_name" class="inp" value="${esc(c.app_name)}" /></label>
+            <div class="grid sm:grid-cols-3 gap-3">
+              <label><span class="lbl">Kategori (1 per baris)</span><textarea name="categories" rows="6" class="inp">${lines(c.categories)}</textarea></label>
+              <label><span class="lbl">Departemen</span><textarea name="departments" rows="6" class="inp">${lines(c.departments)}</textarea></label>
+              <label><span class="lbl">Akar masalah</span><textarea name="root_causes" rows="6" class="inp">${lines(c.root_causes)}</textarea></label>
+            </div>
+            <fieldset><legend class="lbl">Target SLA (jam)</legend>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">${PRIORITIES.map(p => `<label><span class="text-xs text-zinc-500">${p}</span><input name="sla:${p}" type="number" step="0.25" min="0.25" required class="inp" value="${esc((c.sla_hours || {})[p])}" /></label>`).join('')}</div>
+            </fieldset>
+            <button class="btn-primary">Simpan master data</button>
+          </form>
+
+          <form id="telegram-form" class="card p-5 space-y-3">
+            <h2 class="text-sm font-semibold">Notifikasi Telegram <span class="badge ${S.telegram_set ? 'bg-emerald-100 text-emerald-800' : 'bg-zinc-100 text-zinc-600'}">${S.telegram_set ? 'Aktif' : 'Belum diatur'}</span></h2>
+            <p class="text-xs text-zinc-500">Tiket baru dikirim ke HP Anda. Buat bot via @BotFather, lalu isi token dan chat ID.</p>
+            <label class="block"><span class="lbl">Bot token</span><input name="telegram_bot_token" type="password" class="inp" placeholder="${S.telegram_set ? '(tersimpan — isi untuk mengganti)' : '123456:ABC…'}" autocomplete="off" /></label>
+            <label class="block"><span class="lbl">Chat ID</span><input name="telegram_chat_id" class="inp" placeholder="${S.telegram_set ? '(tersimpan — isi untuk mengganti)' : 'cth: 123456789'}" /></label>
+            <button class="btn-dark">Simpan & kirim tes</button>
+          </form>
+
+          <section class="card p-5 space-y-3">
+            <h2 class="text-sm font-semibold">Data & cadangan</h2>
+            <p class="text-xs text-zinc-500">${S.tickets.length} tiket · ${S.logs.length} log · ${S.vendors.length} vendor</p>
+            <div class="flex flex-wrap gap-2">
+              <button class="btn-outline" data-action="backup">Unduh backup (JSON)</button>
+              ${S.sheet_url ? `<a class="btn-ghost" href="${esc(S.sheet_url)}" target="_blank" rel="noopener">Buka Google Sheet ↗</a>` : ''}
+            </div>
+          </section>
+        </div>`;
+
+      $('profile-form').addEventListener('submit', e => {
+        e.preventDefault();
+        S.actor = new FormData(e.target).get('actor').trim() || 'Admin IT';
+        localStorage.setItem('hd_actor', S.actor);
+        render(); toast('Nama disimpan.');
+      });
+      $('pin-form').addEventListener('submit', async e => {
+        e.preventDefault();
+        const fd = new FormData(e.target);
+        if (fd.get('new_pin') !== fd.get('new_pin2')) return toast('PIN baru tidak sama.', 'err');
+        const btn = e.target.querySelector('button');
+        btn.disabled = true;
+        try {
+          await api('changePin', { new_pin: fd.get('new_pin') });
+          S.pin = fd.get('new_pin'); sessionStorage.setItem('hd_pin', S.pin); // pakai PIN baru sebelum memuat ulang
+          await loadData();
+          toast('PIN diganti. Gunakan PIN baru saat login berikutnya.');
+        } catch (err) { toast(err.message, 'err'); } finally { btn.disabled = false; }
+      });
+      $('config-form').addEventListener('submit', async e => {
+        e.preventDefault();
+        const fd = new FormData(e.target);
+        const list = k => fd.get(k).split('\n').map(x => x.trim()).filter(Boolean);
+        const config = { app_name: fd.get('app_name').trim(), categories: list('categories'), departments: list('departments'), root_causes: list('root_causes'), sla_hours: {} };
+        PRIORITIES.forEach(p => config.sla_hours[p] = Number(fd.get('sla:' + p)));
+        if (!config.categories.length || !config.departments.length) return toast('Kategori dan departemen tidak boleh kosong.', 'err');
+        await mutate(e.target.querySelector('button'), 'saveConfig', { config }, 'Master data disimpan.');
+      });
+      $('telegram-form').addEventListener('submit', async e => {
+        e.preventDefault();
+        const fd = new FormData(e.target);
+        const payload = { test_telegram: true };
+        if (fd.get('telegram_bot_token').trim()) payload.telegram_bot_token = fd.get('telegram_bot_token');
+        if (fd.get('telegram_chat_id').trim()) payload.telegram_chat_id = fd.get('telegram_chat_id');
+        await mutate(e.target.querySelector('button'), 'saveConfig', payload, 'Tersimpan. Cek Telegram Anda untuk pesan tes.');
+      });
+    }
+
+    // ---------- events ----------
+    document.addEventListener('click', e => {
+      const el = e.target.closest('[data-go],[data-open],[data-action],[data-quick],[data-edit-vendor],[data-del-vendor],[data-vendor-tickets]');
+      if (!el) return;
+      const d = el.dataset;
+      if (d.go) go(d.go);
+      else if (d.open) openTicket(d.open);
+      else if (d.quick) { S.f = { status: d.quick === 'external' ? 'active' : d.quick, priority: '', handler: d.quick === 'external' ? 'External' : '', category: '', q: '' }; go('tickets'); }
+      else if (d.vendorTickets) { S.f = { status: '', priority: '', handler: 'External', category: '', q: d.vendorTickets }; go('tickets'); }
+      else if (d.editVendor) {
+        const v = S.vendors.find(x => x.vendor_id === d.editVendor), f = $('vendor-form');
+        Object.keys(v).forEach(k => { if (f[k]) f[k].value = v[k]; });
+        $('vendor-submit').textContent = 'Simpan'; $('vendor-cancel').classList.remove('hidden'); f.vendor_name.focus();
+      }
+      else if (d.delVendor) {
+        const v = S.vendors.find(x => x.vendor_id === d.delVendor);
+        const active = S.tickets.filter(t => t.vendor_name === v.vendor_name && !DONE(t.status)).length;
+        if (confirm(`Hapus vendor "${v.vendor_name}"?${active ? `\n\nMasih ada ${active} tiket aktif di vendor ini (data tiketnya tetap aman).` : ''}`))
+          mutate(el, 'deleteVendor', { vendor_id: v.vendor_id }, 'Vendor dihapus.').catch(() => {});
+      }
+      else switch (d.action) {
+        case 'refresh': loadData().then(() => toast('Data diperbarui.')).catch(err => toast(err.message, 'err')); break;
+        case 'logout': sessionStorage.removeItem('hd_pin'); location.reload(); break;
+        case 'close-dialog': el.closest('dialog').close(); break;
+        case 'new-ticket': openNewTicket(); break;
+        case 'print': {
+          // Judul dokumen = nama file default saat "Simpan sebagai PDF"
+          const old = document.title;
+          document.title = S.view === 'report' ? `Laporan_Kinerja_IT_${periodKey()}` : old;
+          window.print();
+          document.title = old;
+          break;
+        }
+        case 'export-csv': exportCsv(); break;
+        case 'backup': download(`helpdesk_backup_${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify({ exported_at: new Date().toISOString(), tickets: S.tickets, logs: S.logs, vendors: S.vendors, config: S.config }, null, 2), 'application/json'); break;
+      }
+    });
+    document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.dataset.open && e.target.tagName === 'TR') openTicket(e.target.dataset.open); });
+    document.addEventListener('change', e => { const k = e.target.dataset.filter; if (k) { S.f[k] = e.target.value; renderTicketList(); } });
+    $('drawer').addEventListener('close', () => { S.activeId = null; });
+    $('drawer').addEventListener('click', e => { if (e.target === $('drawer')) $('drawer').close(); });
+
+    function openNewTicket() {
+      const f = $('new-ticket-form');
+      f.reset();
+      f.querySelectorAll('[data-options]').forEach(s => {
+        const arr = s.dataset.options === 'priorities' ? PRIORITIES : (S.config[s.dataset.options] || []);
+        s.innerHTML = arr.map(v => `<option ${v === 'P3 - Sedang' ? 'selected' : ''}>${esc(v)}</option>`).join('');
+      });
+      f.querySelector('.form-err').classList.add('hidden');
+      $('new-ticket-dialog').showModal();
+    }
+    $('new-ticket-form').addEventListener('submit', async e => {
+      e.preventDefault();
+      const f = e.target, data = Object.fromEntries(new FormData(f));
+      try {
+        const res = await mutate(f.querySelector('button:not([type])'), 'adminCreateTicket', data, 'Tiket dibuat.');
+        $('new-ticket-dialog').close();
+        openTicket(res.ticket_id);
+      } catch (err) { const el = f.querySelector('.form-err'); el.textContent = err.message; el.classList.remove('hidden'); }
+    });
+
+    // ---------- login ----------
+    async function enter() {
+      await loadData();
+      $('login-screen').classList.add('hidden');
+      $('app').classList.remove('hidden');
+    }
+    $('login-form').addEventListener('submit', async e => {
+      e.preventDefault();
+      const btn = $('login-btn'), err = $('login-err');
+      btn.disabled = true; err.classList.add('hidden');
+      S.pin = $('pin-input').value.trim();
+      try {
+        await enter();
+        sessionStorage.setItem('hd_pin', S.pin);
+      } catch (ex) {
+        err.textContent = ex.message === 'Failed to fetch' ? 'Tidak bisa menghubungi server. Cek koneksi / URL API di config.js.' : ex.message;
+        err.classList.remove('hidden');
+      } finally { btn.disabled = false; }
+    });
+    if (S.pin) enter().catch(() => { sessionStorage.removeItem('hd_pin'); S.pin = ''; });
+
+    // Muat ulang otomatis tiap 2 menit saat tab terlihat & tidak sedang mengedit
+    setInterval(() => {
+      if (S.pin && document.visibilityState === 'visible' && !document.querySelector('dialog[open]')) loadData().catch(() => {});
+    }, 120000);
+  </script>
+</body>
+</html>
