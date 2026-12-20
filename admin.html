@@ -2,16 +2,22 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="robots" content="noindex" />
   <title>IT Helpdesk — Admin</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
-  <script>tailwind.config = { theme: { extend: { fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'], mono: ['JetBrains Mono', 'monospace'] } } } };</script>
+  <script>
+    tailwind.config = { theme: { extend: {
+      fontFamily: { sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'], mono: ['"JetBrains Mono"', 'monospace'] },
+      boxShadow: { soft: '0 1px 2px rgb(15 23 42 / .04), 0 10px 28px -16px rgb(15 23 42 / .16)' }
+    } } };
+  </script>
   <script src="config.js"></script>
   <link rel="manifest" href="admin.webmanifest" />
-  <meta name="theme-color" content="#18181b" />
+  <meta name="theme-color" content="#f8fafc" />
   <link rel="icon" type="image/png" sizes="192x192" href="icons/admin-icon-192.png" />
   <link rel="apple-touch-icon" href="icons/admin-apple-touch-icon.png" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -19,105 +25,134 @@
   <meta name="apple-mobile-web-app-title" content="Helpdesk Admin" />
   <script src="pwa.js" defer></script>
   <style type="text/tailwindcss">
-    .inp { @apply w-full rounded-md border border-zinc-300 bg-white px-2.5 py-1.5 text-sm placeholder:text-zinc-400 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-blue-600; }
-    .lbl { @apply block text-xs font-medium text-zinc-600 mb-1; }
-    .btn { @apply inline-flex items-center justify-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 disabled:opacity-50 disabled:cursor-wait; }
-    .btn-primary { @apply btn bg-blue-600 text-white hover:bg-blue-700 shadow-sm; }
-    .btn-dark { @apply btn bg-zinc-900 text-white hover:bg-zinc-800; }
-    .btn-outline { @apply btn border border-zinc-300 bg-white text-zinc-800 hover:bg-zinc-50; }
-    .btn-ghost { @apply btn text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900; }
+    .inp { @apply w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 shadow-sm transition focus:outline-none focus:ring-4 focus:ring-indigo-500/15 focus:border-indigo-500; }
+    .lbl { @apply block text-xs font-semibold text-slate-600 mb-1.5; }
+    .btn { @apply inline-flex items-center justify-center gap-1.5 rounded-xl px-3.5 py-2 text-sm font-semibold transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 disabled:opacity-50 disabled:cursor-wait active:scale-[.98]; }
+    .btn-primary { @apply btn bg-gradient-to-r from-indigo-600 to-blue-600 text-white shadow-md shadow-indigo-600/20 hover:from-indigo-700 hover:to-blue-700; }
+    .btn-dark { @apply btn bg-slate-900 text-white hover:bg-slate-800; }
+    .btn-outline { @apply btn border border-slate-200 bg-white text-slate-800 shadow-sm hover:bg-slate-50; }
+    .btn-ghost { @apply btn text-slate-600 hover:bg-slate-100 hover:text-slate-900; }
     .btn-danger { @apply btn bg-rose-600 text-white hover:bg-rose-700; }
-    .card { @apply bg-white rounded-xl border border-zinc-200 shadow-sm; }
-    .badge { @apply inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold whitespace-nowrap; }
-    .nav-item { @apply flex items-center gap-2.5 rounded-md px-3 py-2 text-sm font-medium text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 whitespace-nowrap; }
-    .nav-item[aria-current="page"] { @apply bg-zinc-900 text-white hover:bg-zinc-900 hover:text-white; }
-    .th { @apply px-3 py-2.5 text-left text-[11px] font-semibold uppercase tracking-wide text-zinc-500; }
-    .td { @apply px-3 py-2.5 align-top; }
-    dialog::backdrop { background: rgb(9 9 11 / 0.5); }
+    .card { @apply bg-white rounded-2xl border border-slate-200/80 shadow-soft; }
+    .badge { @apply inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold whitespace-nowrap; }
+    .nav-item { @apply flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold text-slate-600 transition hover:bg-slate-100 hover:text-slate-900 whitespace-nowrap; }
+    .nav-item[aria-current="page"] { @apply bg-indigo-50 text-indigo-700; }
+    .bnav-item { @apply flex flex-1 flex-col items-center justify-center gap-1 py-2 text-[11px] font-semibold text-slate-500 relative; }
+    .bnav-item[aria-current="page"] { @apply text-indigo-600; }
+    .th { @apply px-4 py-3 text-left text-[11px] font-bold uppercase tracking-wider text-slate-400; }
+    .td { @apply px-4 py-3 align-top; }
+    .switch { @apply relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full bg-slate-300 transition has-[:checked]:bg-indigo-600 has-[:focus-visible]:ring-4 has-[:focus-visible]:ring-indigo-500/25; }
+    .switch span { @apply ml-0.5 h-5 w-5 rounded-full bg-white shadow transition; }
+    .switch:has(:checked) span { @apply translate-x-5; }
+    dialog::backdrop { background: rgb(15 23 42 / .45); backdrop-filter: blur(2px); }
   </style>
   <style>
     .offline-banner { display: none; }
     .is-offline .offline-banner { display: block; }
+    input, select, textarea { font-size: 16px; } /* cegah auto-zoom di iPhone */
+    @media (min-width: 1024px) { input, select, textarea { font-size: 14px; } }
+    .bg-mesh { background: radial-gradient(60rem 28rem at 0% -10%, rgb(99 102 241 / .10), transparent 60%), #f8fafc; }
+    .pb-safe { padding-bottom: max(.25rem, env(safe-area-inset-bottom)); }
     @media print {
-      .no-print, aside, dialog { display: none !important; }
+      .no-print, aside, dialog, #bottom-nav { display: none !important; }
       body { background: #fff !important; }
       .card { box-shadow: none !important; border-color: #ddd !important; break-inside: avoid; }
       #view { padding: 0 !important; }
     }
   </style>
 </head>
-<body class="bg-zinc-50 text-zinc-900 antialiased">
-  <div class="offline-banner no-print sticky top-0 z-[70] bg-amber-500 text-amber-950 text-center text-xs font-medium py-1.5" role="status">Anda sedang offline — data tidak bisa dikirim/dimuat sampai koneksi kembali.</div>
+<body class="bg-mesh text-slate-900 antialiased">
+  <div class="offline-banner no-print sticky top-0 z-[70] bg-amber-400 text-amber-950 text-center text-xs font-semibold py-1.5" role="status">Anda sedang offline — data tidak bisa dikirim/dimuat sampai koneksi kembali.</div>
 
   <!-- LOGIN -->
   <div id="login-screen" class="min-h-screen grid place-items-center px-4">
-    <form id="login-form" class="card w-full max-w-sm p-6 space-y-4">
-      <div>
-        <h1 class="text-lg font-semibold">Masuk Admin IT</h1>
-        <p class="text-sm text-zinc-500">Masukkan PIN Admin.</p>
+    <form id="login-form" class="card w-full max-w-sm p-7 space-y-5">
+      <div class="flex items-center gap-3">
+        <img src="icons/admin-icon-192.png" alt="" class="h-11 w-11 rounded-2xl" />
+        <div>
+          <h1 class="text-lg font-bold">Masuk Admin IT</h1>
+          <p class="text-sm text-slate-500">Masukkan PIN Admin.</p>
+        </div>
       </div>
-      <label class="block"><span class="lbl">PIN</span><input id="pin-input" type="password" inputmode="numeric" autocomplete="current-password" required class="inp !py-2 !text-base" /></label>
+      <label class="block"><span class="lbl">PIN</span><input id="pin-input" type="password" inputmode="numeric" autocomplete="current-password" required class="inp !py-2.5 !text-base tracking-widest" /></label>
       <p id="login-err" class="hidden text-sm text-rose-700" role="alert"></p>
-      <button id="login-btn" class="btn-primary w-full !py-2">Masuk</button>
-      <a href="index.html" class="block text-center text-xs text-zinc-500 hover:text-zinc-900">← Halaman lapor karyawan</a>
+      <button id="login-btn" class="btn-primary w-full !py-2.5">Masuk</button>
+      <a href="index.html" class="block text-center text-xs text-slate-500 hover:text-slate-900">← Halaman lapor karyawan</a>
     </form>
   </div>
 
   <!-- APP -->
   <div id="app" class="hidden min-h-screen lg:flex">
-    <aside class="no-print lg:w-60 lg:shrink-0 lg:border-r border-b lg:border-b-0 border-zinc-200 bg-white lg:sticky lg:top-0 lg:h-screen flex lg:flex-col">
-      <div class="hidden lg:block px-5 py-5">
-        <p id="side-app-name" class="font-semibold">IT Helpdesk</p>
-        <p class="text-xs text-zinc-500">Panel Admin</p>
+    <aside class="no-print hidden lg:flex lg:w-64 lg:shrink-0 lg:flex-col border-r border-slate-200/80 bg-white/80 backdrop-blur lg:sticky lg:top-0 lg:h-screen">
+      <div class="flex items-center gap-3 px-5 py-5">
+        <img src="icons/admin-icon-192.png" alt="" class="h-10 w-10 rounded-xl" />
+        <div class="min-w-0">
+          <p id="side-app-name" class="font-bold truncate">IT Helpdesk</p>
+          <p class="text-xs text-slate-500">Panel Admin</p>
+        </div>
       </div>
-      <nav id="nav" class="flex lg:flex-col gap-1 px-2 lg:px-3 py-2 overflow-x-auto flex-1" aria-label="Menu admin"></nav>
-      <div class="hidden lg:block p-3 border-t border-zinc-200 space-y-1">
-        <p class="px-3 text-xs text-zinc-500">Masuk sebagai <strong id="actor-name" class="text-zinc-800"></strong></p>
-        <button class="nav-item w-full" data-action="logout">Keluar</button>
+      <nav id="nav" class="flex flex-col gap-1 px-3 py-2 flex-1 overflow-y-auto" aria-label="Menu admin"></nav>
+      <div class="p-3 border-t border-slate-200/80">
+        <div class="flex items-center gap-3 px-3 py-2">
+          <span id="actor-avatar" class="grid h-8 w-8 place-items-center rounded-full bg-indigo-100 text-xs font-bold text-indigo-700"></span>
+          <div class="min-w-0 flex-1"><p id="actor-name" class="text-sm font-semibold truncate"></p><p class="text-xs text-slate-500">Admin IT</p></div>
+          <button class="btn-ghost !p-2" data-action="logout" title="Keluar" aria-label="Keluar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9"/></svg></button>
+        </div>
       </div>
     </aside>
 
-    <main class="flex-1 min-w-0">
-      <header class="no-print sticky top-0 z-10 bg-zinc-50/90 backdrop-blur border-b border-zinc-200 px-4 lg:px-8 py-3 flex items-center justify-between gap-3">
-        <h1 id="view-title" class="text-lg font-semibold">Dashboard</h1>
+    <main class="flex-1 min-w-0 pb-24 lg:pb-0">
+      <header class="no-print sticky top-0 z-20 bg-slate-50/80 backdrop-blur-md border-b border-slate-200/70 px-4 sm:px-6 lg:px-8 py-3 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <img src="icons/admin-icon-192.png" alt="" class="h-8 w-8 rounded-lg lg:hidden" />
+          <div class="min-w-0">
+            <h1 id="view-title" class="text-lg sm:text-xl font-bold tracking-tight truncate">Dashboard</h1>
+            <p id="sync-info" class="hidden sm:block text-xs text-slate-500"></p>
+          </div>
+        </div>
         <div class="flex items-center gap-2">
           <button type="button" data-install class="hidden btn-outline">⤓ <span class="hidden sm:inline">Install</span></button>
-          <span id="sync-info" class="hidden sm:inline text-xs text-zinc-500"></span>
-          <button class="btn-outline" data-action="refresh" aria-label="Muat ulang data">↻ <span class="hidden sm:inline">Refresh</span></button>
-          <button class="btn-primary" data-action="new-ticket">+ Tiket</button>
-          <button class="btn-ghost lg:hidden" data-action="logout">Keluar</button>
+          <button class="btn-outline !px-2.5" data-action="refresh" aria-label="Muat ulang data" title="Muat ulang"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M21 12a9 9 0 11-3-6.7L21 8M21 3v5h-5"/></svg></button>
+          <button class="btn-primary" data-action="new-ticket"><span aria-hidden="true">＋</span> <span class="hidden sm:inline">Tiket manual</span><span class="sm:hidden">Tiket</span></button>
         </div>
       </header>
-      <div id="view" class="p-4 lg:p-8 space-y-6"></div>
+      <div id="view" class="px-4 sm:px-6 lg:px-8 py-5 lg:py-8 space-y-6 max-w-[1400px]"></div>
     </main>
+
+    <!-- NAVIGASI BAWAH (HP) -->
+    <nav id="bottom-nav" class="no-print lg:hidden fixed inset-x-0 bottom-0 z-30 border-t border-slate-200 bg-white/95 backdrop-blur pb-safe" aria-label="Menu admin">
+      <div id="bnav" class="flex"></div>
+      <div id="more-menu" class="hidden absolute bottom-full right-2 mb-2 w-56 card p-2"></div>
+    </nav>
   </div>
 
   <!-- DRAWER DETAIL TIKET -->
-  <dialog id="drawer" class="m-0 ml-auto h-full max-h-full w-full max-w-2xl p-0 bg-white shadow-2xl" aria-labelledby="d-title">
+  <dialog id="drawer" class="m-0 ml-auto h-full max-h-full w-full max-w-2xl p-0 bg-slate-50 shadow-2xl sm:rounded-l-3xl" aria-labelledby="d-title">
     <div id="drawer-body" class="h-full overflow-y-auto"></div>
   </dialog>
 
   <!-- MODAL TIKET MANUAL -->
-  <dialog id="new-ticket-dialog" class="w-full max-w-lg rounded-xl p-0 shadow-2xl" aria-labelledby="nt-title">
+  <dialog id="new-ticket-dialog" class="w-full max-w-lg rounded-3xl p-0 shadow-2xl" aria-labelledby="nt-title">
     <form id="new-ticket-form" class="p-6 space-y-4">
       <div class="flex justify-between items-start">
         <div>
-          <h2 id="nt-title" class="text-lg font-semibold">Catat tiket manual</h2>
-          <p class="text-sm text-zinc-500">Untuk laporan yang masuk via WhatsApp, telepon, atau langsung.</p>
+          <h2 id="nt-title" class="text-lg font-bold">Catat tiket manual</h2>
+          <p class="text-sm text-slate-500">Untuk laporan yang masuk via WhatsApp, telepon, atau langsung.</p>
         </div>
-        <button type="button" class="btn-ghost" data-action="close-dialog" aria-label="Tutup">✕</button>
+        <button type="button" class="btn-ghost !p-2" data-action="close-dialog" aria-label="Tutup">✕</button>
       </div>
       <div class="grid grid-cols-2 gap-3">
         <label class="col-span-2 sm:col-span-1"><span class="lbl">Nama pelapor *</span><input name="reporter_name" required class="inp" /></label>
         <label class="col-span-2 sm:col-span-1"><span class="lbl">Departemen *</span><select name="department" required class="inp" data-options="departments"></select></label>
-        <label class="col-span-2 sm:col-span-1"><span class="lbl">Kontak (WA / Email) *</span><input name="contact" required class="inp" /></label>
+        <label class="col-span-2 sm:col-span-1"><span class="lbl">No. WhatsApp / email *</span><input name="contact" required class="inp" inputmode="tel" /></label>
         <label class="col-span-2 sm:col-span-1"><span class="lbl">Dilaporkan via</span>
           <select name="channel" class="inp"><option>WhatsApp</option><option>Telepon</option><option>Langsung</option><option>Email</option><option>Temuan sendiri</option></select></label>
         <label><span class="lbl">Kategori *</span><select name="category" required class="inp" data-options="categories"></select></label>
         <label><span class="lbl">Prioritas</span><select name="priority" class="inp" data-options="priorities"></select></label>
         <label class="col-span-2"><span class="lbl">Judul *</span><input name="subject" required class="inp" /></label>
         <label class="col-span-2"><span class="lbl">Deskripsi</span><textarea name="description" rows="3" class="inp"></textarea></label>
-        <label class="col-span-2"><span class="lbl">Waktu laporan diterima <span class="text-zinc-400 font-normal">(kosongkan = sekarang)</span></span><input name="created_at" type="datetime-local" class="inp" /></label>
+        <label class="col-span-2"><span class="lbl">Waktu laporan diterima <span class="text-slate-400 font-normal">(kosongkan = sekarang)</span></span><input name="created_at" type="datetime-local" class="inp" /></label>
+        <label class="col-span-2 flex items-center gap-3 rounded-xl bg-slate-50 px-3 py-2.5 text-sm"><span class="switch"><input type="checkbox" name="notify" class="sr-only" checked /><span></span></span>Kirim nomor tiket ke WhatsApp/email pelapor</label>
       </div>
       <p class="form-err hidden text-sm text-rose-700" role="alert"></p>
       <div class="flex justify-end gap-2">
@@ -127,17 +162,30 @@
     </form>
   </dialog>
 
-  <div id="toast" class="no-print fixed bottom-4 right-4 z-[60] space-y-2" aria-live="polite"></div>
+  <div id="toast" class="no-print fixed bottom-20 lg:bottom-5 right-4 left-4 sm:left-auto z-[60] space-y-2 flex flex-col items-end" aria-live="polite"></div>
 
   <script>
     const API_URL = window.HELPDESK_API_URL;
     const STATUSES = ['Open', 'In Progress', 'Waiting User', 'Waiting Vendor', 'Resolved', 'Closed'];
     const PRIORITIES = ['P1 - Kritis', 'P2 - Tinggi', 'P3 - Sedang', 'P4 - Rendah'];
     const DONE = s => s === 'Resolved' || s === 'Closed';
-    const VIEWS = {
-      dashboard: ['Dashboard', '▦'], tickets: ['Tiket', '☰'], report: ['Laporan Kinerja', '◔'],
-      vendors: ['Vendor / Pihak Ketiga', '⇄'], logs: ['Log Aktivitas', '⟲'], settings: ['Pengaturan', '⚙']
+    const ico = (d, s = 18) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+    const ICON = {
+      dashboard: '<rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/>',
+      tickets: '<path d="M2 9a3 3 0 010 6v2a2 2 0 002 2h16a2 2 0 002-2v-2a3 3 0 010-6V7a2 2 0 00-2-2H4a2 2 0 00-2 2z"/><path d="M13 5v2M13 17v2M13 11v2"/>',
+      report: '<path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/>',
+      vendors: '<path d="M17 1l4 4-4 4"/><path d="M3 11V9a4 4 0 014-4h14M7 23l-4-4 4-4"/><path d="M21 13v2a4 4 0 01-4 4H3"/>',
+      master: '<ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/>',
+      logs: '<path d="M12 8v4l3 3"/><path d="M3.05 11a9 9 0 11.5 4M3 4v5h5"/>',
+      settings: '<path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/>',
+      more: '<circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/>',
+      logout: '<path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9"/>'
     };
+    const VIEWS = {
+      dashboard: ['Dashboard'], tickets: ['Tiket'], report: ['Laporan Kinerja'], vendors: ['Vendor / Pihak Ketiga'],
+      master: ['Master Data'], logs: ['Log Aktivitas'], settings: ['Pengaturan']
+    };
+    const BNAV = ['dashboard', 'tickets', 'report']; // sisanya di menu "Lainnya" (HP)
     const localDate = d => d.toLocaleDateString('sv-SE'); // YYYY-MM-DD zona waktu lokal
     const S = {
       pin: sessionStorage.getItem('hd_pin') || '', actor: localStorage.getItem('hd_actor') || 'Admin IT',
@@ -158,7 +206,7 @@
 
     function toast(msg, type = 'ok') {
       const el = document.createElement('div');
-      el.className = 'rounded-lg px-4 py-2.5 text-sm shadow-lg text-white ' + (type === 'err' ? 'bg-rose-600' : 'bg-zinc-900');
+      el.className = 'max-w-sm rounded-xl px-4 py-3 text-sm font-medium shadow-xl text-white ' + (type === 'err' ? 'bg-rose-600' : 'bg-slate-900');
       el.textContent = msg;
       $('toast').appendChild(el);
       setTimeout(() => el.remove(), type === 'err' ? 6000 : 3000);
@@ -186,7 +234,7 @@
 
     async function loadData() {
       const d = await api('getAdminData');
-      Object.assign(S, { tickets: d.tickets, logs: d.logs, vendors: d.vendors, config: d.config, telegram_set: d.telegram_set, sheet_url: d.sheet_url });
+      Object.assign(S, { tickets: d.tickets, logs: d.logs, vendors: d.vendors, config: d.config, telegram_set: d.telegram_set, wa_set: d.wa_set, sheet_url: d.sheet_url });
       $('sync-info').textContent = 'Sinkron ' + new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
       render();
       if (S.activeId && $('drawer').open) openTicket(S.activeId);
@@ -206,33 +254,40 @@
     }
 
     // ---------- badges ----------
-    const PRIO_CLS = { P1: 'bg-rose-100 text-rose-800', P2: 'bg-orange-100 text-orange-800', P3: 'bg-blue-100 text-blue-800', P4: 'bg-zinc-100 text-zinc-700' };
-    const STATUS_CLS = { 'Open': 'bg-sky-100 text-sky-800', 'In Progress': 'bg-blue-100 text-blue-800', 'Waiting User': 'bg-violet-100 text-violet-800', 'Waiting Vendor': 'bg-amber-100 text-amber-800', 'Resolved': 'bg-emerald-100 text-emerald-800', 'Closed': 'bg-zinc-200 text-zinc-700' };
+    const PRIO_CLS = { P1: 'bg-rose-100 text-rose-800', P2: 'bg-orange-100 text-orange-800', P3: 'bg-blue-100 text-blue-800', P4: 'bg-slate-100 text-slate-700' };
+    const STATUS_CLS = { 'Open': 'bg-sky-100 text-sky-800', 'In Progress': 'bg-blue-100 text-blue-800', 'Waiting User': 'bg-violet-100 text-violet-800', 'Waiting Vendor': 'bg-amber-100 text-amber-800', 'Resolved': 'bg-emerald-100 text-emerald-800', 'Closed': 'bg-slate-200 text-slate-700' };
     const prioBadge = p => `<span class="badge ${PRIO_CLS[String(p).slice(0, 2)] || PRIO_CLS.P4}">${esc(p)}</span>`;
-    const statusBadge = s => `<span class="badge ${STATUS_CLS[s] || 'bg-zinc-100'}">${esc(s)}</span>`;
+    const statusBadge = s => `<span class="badge ${STATUS_CLS[s] || 'bg-slate-100'}">${esc(s)}</span>`;
     const handlerBadge = t => t.handler_type === 'External'
       ? `<span class="badge bg-amber-50 text-amber-800 ring-1 ring-amber-200" title="Dieskalasi ke pihak ketiga">⇄ ${esc(t.vendor_name || 'Vendor')}</span>`
-      : `<span class="badge bg-zinc-50 text-zinc-600 ring-1 ring-zinc-200">Internal</span>`;
+      : `<span class="badge bg-slate-50 text-slate-600 ring-1 ring-slate-200">Internal</span>`;
     function slaBadge(t) {
       const s = sla(t);
       if (DONE(t.status)) return s.met ? '<span class="badge bg-emerald-50 text-emerald-700">SLA ✓</span>' : '<span class="badge bg-rose-50 text-rose-700">SLA ✗</span>';
       if (t.status === 'Waiting Vendor') return `<span class="badge bg-amber-50 text-amber-700" title="SLA dijeda selama menunggu vendor">⏸ ${s.remaining < 0 ? 'lewat ' : 'sisa '}${dur(s.remaining)}</span>`;
       return s.overdue ? `<span class="badge bg-rose-600 text-white">Lewat ${dur(-s.remaining)}</span>`
-        : `<span class="badge ${s.remaining < s.limit * 0.25 ? 'bg-orange-100 text-orange-800' : 'bg-zinc-100 text-zinc-700'}">Sisa ${dur(s.remaining)}</span>`;
+        : `<span class="badge ${s.remaining < s.limit * 0.25 ? 'bg-orange-100 text-orange-800' : 'bg-slate-100 text-slate-700'}">Sisa ${dur(s.remaining)}</span>`;
     }
 
     // ---------- navigation ----------
     function go(view) { S.view = view; history.replaceState(null, '', '#' + view); render(); window.scrollTo(0, 0); }
 
     function render() {
-      $('nav').innerHTML = Object.entries(VIEWS).map(([k, [label, icon]]) => {
-        const count = k === 'tickets' ? S.tickets.filter(t => !DONE(t.status)).length : 0;
-        return `<button class="nav-item" data-go="${k}" ${S.view === k ? 'aria-current="page"' : ''}><span aria-hidden="true" class="w-4 text-center">${icon}</span>${label}${count ? `<span class="ml-auto badge bg-blue-600 text-white">${count}</span>` : ''}</button>`;
-      }).join('');
+      const active = S.tickets.filter(t => !DONE(t.status)).length;
+      const cur = k => S.view === k ? 'aria-current="page"' : '';
+      $('nav').innerHTML = Object.entries(VIEWS).map(([k, [label]]) =>
+        `<button class="nav-item" data-go="${k}" ${cur(k)}>${ico(ICON[k])}${label}${k === 'tickets' && active ? `<span class="ml-auto badge bg-indigo-600 text-white">${active}</span>` : ''}</button>`).join('');
+      const moreOn = !BNAV.includes(S.view);
+      $('bnav').innerHTML = BNAV.map(k => `<button class="bnav-item" data-go="${k}" ${cur(k)}>${ico(ICON[k], 22)}${k === 'report' ? 'Laporan' : VIEWS[k][0]}${k === 'tickets' && active ? `<span class="absolute top-1 left-1/2 ml-1.5 badge bg-indigo-600 text-white !px-1.5">${active}</span>` : ''}</button>`).join('')
+        + `<button class="bnav-item" data-action="more" ${moreOn ? 'aria-current="page"' : ''} aria-expanded="false" aria-controls="more-menu">${ico(ICON.more, 22)}${moreOn ? VIEWS[S.view][0].split(' ')[0] : 'Lainnya'}</button>`;
+      $('more-menu').innerHTML = Object.keys(VIEWS).filter(k => !BNAV.includes(k)).map(k => `<button class="nav-item" data-go="${k}" ${cur(k)}>${ico(ICON[k])}${VIEWS[k][0]}</button>`).join('')
+        + `<hr class="my-1 border-slate-100" /><button class="nav-item !text-rose-700" data-action="logout">${ico(ICON.logout)}Keluar</button>`;
+      $('more-menu').classList.add('hidden');
       $('view-title').textContent = VIEWS[S.view][0];
       $('side-app-name').textContent = S.config.app_name || 'IT Helpdesk';
       $('actor-name').textContent = S.actor;
-      ({ dashboard: viewDashboard, tickets: viewTickets, report: viewReport, vendors: viewVendors, logs: viewLogs, settings: viewSettings })[S.view]();
+      $('actor-avatar').textContent = S.actor.split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase();
+      ({ dashboard: viewDashboard, tickets: viewTickets, report: viewReport, vendors: viewVendors, master: viewMaster, logs: viewLogs, settings: viewSettings })[S.view]();
     }
 
     // ---------- DASHBOARD ----------
@@ -248,10 +303,10 @@
       const queue = active.slice().sort((a, b) => (a.status === 'Waiting Vendor') - (b.status === 'Waiting Vendor') || sla(a).remaining - sla(b).remaining).slice(0, 8);
 
       const stat = (label, value, sub, cls = '', go = '') => `
-        <button ${go} class="card p-4 text-left hover:border-zinc-300 transition ${cls}">
-          <p class="text-xs font-medium text-zinc-500">${label}</p>
-          <p class="text-2xl font-semibold mt-1 tabular-nums">${value}</p>
-          <p class="text-xs text-zinc-500 mt-0.5">${sub}</p>
+        <button ${go} class="card p-4 sm:p-5 text-left hover:-translate-y-0.5 hover:shadow-lg transition ${cls}">
+          <p class="text-xs font-semibold text-slate-500">${label}</p>
+          <p class="text-[clamp(1.5rem,1.2rem+1vw,2rem)] font-extrabold tracking-tight mt-1 tabular-nums">${value}</p>
+          <p class="text-xs text-slate-500 mt-0.5">${sub}</p>
         </button>`;
 
       $('view').innerHTML = `
@@ -263,7 +318,7 @@
           ${stat('Kepatuhan SLA', r.s.slaRate == null ? '–' : r.s.slaRate + '%', r.s.internalResolvedRate == null ? 'belum ada tiket selesai' : `${r.s.internalResolvedRate}% selesai sendiri`, 'col-span-2 lg:col-span-1', 'data-go="report"')}
         </div>
         <section class="card">
-          <div class="flex items-center justify-between px-4 py-3 border-b border-zinc-100">
+          <div class="flex items-center justify-between px-4 py-3 border-b border-slate-100">
             <h2 class="text-sm font-semibold">Antrean prioritas</h2>
             <button class="btn-ghost !text-xs" data-go="tickets">Lihat semua →</button>
           </div>
@@ -275,14 +330,22 @@
     }
 
     function ticketTable(rows, empty = 'Tidak ada tiket.') {
-      if (!rows.length) return `<p class="px-4 py-10 text-center text-sm text-zinc-500">${empty}</p>`;
-      return `<div class="overflow-x-auto"><table class="w-full text-sm">
-        <thead class="border-b border-zinc-100"><tr><th class="th">Tiket</th><th class="th">Masalah</th><th class="th">Pelapor</th><th class="th">Prioritas</th><th class="th">Penanganan</th><th class="th">Status</th><th class="th">SLA</th></tr></thead>
-        <tbody class="divide-y divide-zinc-100">${rows.map(t => `
-          <tr class="hover:bg-zinc-50 cursor-pointer" data-open="${esc(t.ticket_id)}" tabindex="0">
-            <td class="td whitespace-nowrap"><span class="font-mono text-xs font-bold">${esc(t.ticket_id)}</span><div class="text-xs text-zinc-500">${esc(t.created_at)}</div></td>
-            <td class="td min-w-[14rem]"><span class="text-xs text-zinc-500">${esc(t.category)}</span><div class="font-medium">${esc(t.subject)}</div></td>
-            <td class="td whitespace-nowrap">${esc(t.reporter_name)}<div class="text-xs text-zinc-500">${esc(t.department)}</div></td>
+      if (!rows.length) return `<p class="px-4 py-12 text-center text-sm text-slate-500">${empty}</p>`;
+      // HP/tablet/laptop kecil: kartu; layar lebar: tabel
+      const cards = `<div class="xl:hidden divide-y divide-slate-100">${rows.map(t => `
+        <button type="button" class="block w-full text-left px-4 py-3.5 hover:bg-slate-50 active:bg-slate-100" data-open="${esc(t.ticket_id)}">
+          <span class="flex items-center justify-between gap-2"><span class="font-mono text-xs font-bold text-indigo-700">${esc(t.ticket_id)}</span>${statusBadge(t.status)}</span>
+          <span class="block font-semibold leading-snug mt-1">${esc(t.subject)}</span>
+          <span class="block text-xs text-slate-500 mt-0.5">${esc(t.reporter_name)} · ${esc(t.department)} · ${esc(t.category)}</span>
+          <span class="flex flex-wrap gap-1.5 mt-2">${prioBadge(t.priority)} ${handlerBadge(t)} ${slaBadge(t)}</span>
+        </button>`).join('')}</div>`;
+      return cards + `<div class="hidden xl:block overflow-x-auto"><table class="w-full text-sm">
+        <thead class="border-b border-slate-100"><tr><th class="th">Tiket</th><th class="th">Masalah</th><th class="th">Pelapor</th><th class="th">Prioritas</th><th class="th">Penanganan</th><th class="th">Status</th><th class="th">SLA</th></tr></thead>
+        <tbody class="divide-y divide-slate-100">${rows.map(t => `
+          <tr class="hover:bg-slate-50 cursor-pointer" data-open="${esc(t.ticket_id)}" tabindex="0">
+            <td class="td whitespace-nowrap"><span class="font-mono text-xs font-bold">${esc(t.ticket_id)}</span><div class="text-xs text-slate-500">${esc(t.created_at)}</div></td>
+            <td class="td min-w-[14rem]"><span class="text-xs text-slate-500">${esc(t.category)}</span><div class="font-medium">${esc(t.subject)}</div></td>
+            <td class="td whitespace-nowrap">${esc(t.reporter_name)}<div class="text-xs text-slate-500">${esc(t.department)}</div></td>
             <td class="td">${prioBadge(t.priority)}</td>
             <td class="td">${handlerBadge(t)}</td>
             <td class="td">${statusBadge(t.status)}</td>
@@ -324,7 +387,7 @@
     }
     function renderTicketList() {
       const rows = filteredTickets();
-      $('ticket-list').innerHTML = `<div class="px-4 py-2.5 border-b border-zinc-100 text-xs text-zinc-500">${rows.length} tiket</div>` + ticketTable(rows, 'Tidak ada tiket sesuai filter.');
+      $('ticket-list').innerHTML = `<div class="px-4 py-2.5 border-b border-slate-100 text-xs text-slate-500">${rows.length} tiket</div>` + ticketTable(rows, 'Tidak ada tiket sesuai filter.');
     }
 
     // ---------- DETAIL TIKET ----------
@@ -338,12 +401,14 @@
       const sel = (name, arr, val, extra = '') => `<select name="${name}" class="inp" ${extra}>${arr.map(v => `<option ${v === val ? 'selected' : ''}>${esc(v)}</option>`).join('')}</select>`;
       const withCurrent = (arr, v) => v && !arr.includes(v) ? [...arr, v] : arr;
       const ext = t.handler_type === 'External';
-      const ACT = { CREATE: 'bg-sky-500', ESCALATE: 'bg-amber-500', 'DE-ESCALATE': 'bg-amber-300', UPDATE: 'bg-blue-500', COMMENT: 'bg-zinc-400', NOTE: 'bg-violet-400', REOPEN: 'bg-rose-400' };
+      const ACT = { CREATE: 'bg-sky-500', ESCALATE: 'bg-amber-500', 'DE-ESCALATE': 'bg-amber-300', UPDATE: 'bg-blue-500', COMMENT: 'bg-slate-400', NOTE: 'bg-violet-400', REOPEN: 'bg-rose-400', NOTIFY: 'bg-emerald-400' };
+      const notifyOn = S.config.notify_reporter !== false;
+      const notifyToggle = (txt) => notifyOn ? `<label class="flex items-center gap-2.5 text-xs font-semibold text-slate-600"><span class="switch"><input type="checkbox" name="notify" class="sr-only" checked /><span></span></span>${txt}</label>` : '';
 
       $('drawer-body').innerHTML = `
-        <div class="sticky top-0 z-10 bg-white border-b border-zinc-200 px-5 py-4 flex items-start justify-between gap-3">
+        <div class="sticky top-0 z-10 bg-white/95 backdrop-blur border-b border-slate-200 px-5 py-4 flex items-start justify-between gap-3">
           <div class="min-w-0">
-            <p class="font-mono text-xs font-bold text-blue-700">${esc(t.ticket_id)} <span class="font-sans font-normal text-zinc-500">· ${esc(t.source || 'Form Online')}</span></p>
+            <p class="font-mono text-xs font-bold text-blue-700">${esc(t.ticket_id)} <span class="font-sans font-normal text-slate-500">· ${esc(t.source || 'Form Online')}</span></p>
             <h2 id="d-title" class="text-lg font-semibold leading-snug">${esc(t.subject)}</h2>
             <div class="flex flex-wrap gap-1.5 mt-2">${statusBadge(t.status)} ${prioBadge(t.priority)} ${handlerBadge(t)} ${slaBadge(t)}</div>
           </div>
@@ -352,13 +417,13 @@
 
         <div class="p-5 space-y-6">
           <section class="grid grid-cols-2 gap-x-4 gap-y-3 text-sm">
-            <div><p class="lbl">Pelapor</p><p>${esc(t.reporter_name)} <span class="text-zinc-500">· ${esc(t.department)}</span></p></div>
+            <div><p class="lbl">Pelapor</p><p>${esc(t.reporter_name)} <span class="text-slate-500">· ${esc(t.department)}</span></p></div>
             <div><p class="lbl">Kontak</p><p>${esc(t.contact)} ${wa ? `<a class="text-emerald-700 font-medium hover:underline" href="${esc(wa)}" target="_blank" rel="noopener">WhatsApp ↗</a>` : t.contact && String(t.contact).includes('@') ? `<a class="text-blue-700 hover:underline" href="mailto:${esc(t.contact)}">Email ↗</a>` : ''}</p></div>
             <div><p class="lbl">Kategori · Dampak · Urgensi</p><p>${esc(t.category)} · ${esc(t.impact_level)} · ${esc(t.urgency_level)}</p></div>
-            <div><p class="lbl">SLA (${dur(s.limit)})</p><p>${DONE(t.status) ? `Selesai dalam ${dur(s.net)} bersih` : `Berjalan ${dur(s.net)} bersih`}${s.wait >= 1 / 60 ? ` <span class="text-zinc-500">(dijeda ${dur(s.wait)} tunggu vendor)</span>` : ''}</p></div>
+            <div><p class="lbl">SLA (${dur(s.limit)})</p><p>${DONE(t.status) ? `Selesai dalam ${dur(s.net)} bersih` : `Berjalan ${dur(s.net)} bersih`}${s.wait >= 1 / 60 ? ` <span class="text-slate-500">(dijeda ${dur(s.wait)} tunggu vendor)</span>` : ''}</p></div>
             <div><p class="lbl">Masuk</p><p>${esc(t.created_at)}</p></div>
             <div><p class="lbl">Respon pertama · Selesai</p><p>${esc(t.first_response_at || '-')} · ${esc(t.resolved_at || '-')}</p></div>
-            <div class="col-span-2"><p class="lbl">Deskripsi</p><p class="whitespace-pre-line bg-zinc-50 border border-zinc-200 rounded-md p-3">${esc(t.description || '(tidak ada deskripsi)')}</p>
+            <div class="col-span-2"><p class="lbl">Deskripsi</p><p class="whitespace-pre-line bg-slate-50 border border-slate-200 rounded-md p-3">${esc(t.description || '(tidak ada deskripsi)')}</p>
               ${t.media_url ? `<a href="${esc(t.media_url)}" target="_blank" rel="noopener" class="inline-block mt-2 text-sm font-medium text-blue-700 hover:underline">📎 Buka lampiran ↗</a>` : ''}</div>
           </section>
 
@@ -381,15 +446,15 @@
               <label class="col-span-2 sm:col-span-1"><span class="lbl">No. tiket / ref vendor</span><input name="vendor_ref" class="inp" value="${esc(t.vendor_ref)}" /></label>
               <label><span class="lbl">Estimasi selesai (ETA)</span><input name="eta_date" type="date" class="inp" value="${esc(String(t.eta_date || '').slice(0, 10))}" /></label>
               <label><span class="lbl">Biaya eksternal (Rp)</span><input name="external_cost" type="number" min="0" step="1000" class="inp" value="${esc(t.external_cost || 0)}" /></label>
-              <label class="col-span-2"><span class="lbl">Jam tunggu vendor <span class="font-normal text-zinc-500">(terisi otomatis selama status "Waiting Vendor"; boleh dikoreksi)</span></span><input name="vendor_wait_hours" type="number" min="0" step="0.1" class="inp" value="${esc(t.vendor_wait_hours || 0)}" /></label>
+              <label class="col-span-2"><span class="lbl">Jam tunggu vendor <span class="font-normal text-slate-500">(terisi otomatis selama status "Waiting Vendor"; boleh dikoreksi)</span></span><input name="vendor_wait_hours" type="number" min="0" step="0.1" class="inp" value="${esc(t.vendor_wait_hours || 0)}" /></label>
               ${t.escalated_at ? `<p class="col-span-2 text-xs text-amber-800">Dieskalasi sejak ${esc(t.escalated_at)}</p>` : ''}
             </div>
             <label class="block"><span class="lbl">Akar masalah (untuk laporan)</span>
               <select name="root_cause_tag" class="inp"><option value="">—</option>${withCurrent(S.config.root_causes || [], t.root_cause_tag).map(v => `<option ${v === t.root_cause_tag ? 'selected' : ''}>${esc(v)}</option>`).join('')}</select></label>
-            <label class="block"><span class="lbl">Catatan solusi <span class="font-normal text-zinc-500">(terlihat oleh pelapor)</span></span><textarea name="resolution_note" rows="2" class="inp">${esc(t.resolution_note)}</textarea></label>
+            <label class="block"><span class="lbl">Catatan solusi <span class="font-normal text-slate-500">(terlihat oleh pelapor)</span></span><textarea name="resolution_note" rows="2" class="inp">${esc(t.resolution_note)}</textarea></label>
             <label class="block"><span class="lbl">Catatan progres untuk log</span><input name="comment" class="inp" placeholder="cth: Sudah cek kabel LAN, ganti port switch" /></label>
 
-            <details class="rounded-md border border-zinc-200">
+            <details class="rounded-md border border-slate-200">
               <summary class="cursor-pointer px-3 py-2 text-sm font-medium">Koreksi data pelapor & kendala</summary>
               <div class="grid grid-cols-2 gap-3 p-3 pt-1">
                 <label><span class="lbl">Nama pelapor</span><input name="reporter_name" class="inp" value="${esc(t.reporter_name)}" /></label>
@@ -400,28 +465,28 @@
                 <label class="col-span-2"><span class="lbl">Deskripsi</span><textarea name="description" rows="3" class="inp">${esc(t.description)}</textarea></label>
               </div>
             </details>
-            <div class="flex justify-end"><button class="btn-primary">Simpan perubahan</button></div>
+            <div class="flex flex-wrap items-center justify-between gap-3">${notifyToggle('Kabari pelapor via WA bila status berubah')}<button class="btn-primary ml-auto">Simpan perubahan</button></div>
           </form>
 
           <section class="space-y-3">
             <h3 class="text-sm font-semibold">Riwayat & komentar</h3>
             <form id="comment-form" class="flex flex-col sm:flex-row gap-2">
               <input name="comment" required class="inp flex-1" placeholder="Tulis komentar…" aria-label="Komentar" />
-              <label class="flex items-center gap-1.5 text-xs text-zinc-600 whitespace-nowrap"><input type="checkbox" name="internal" /> Internal saja</label>
+              <label class="flex items-center gap-1.5 text-xs text-slate-600 whitespace-nowrap"><input type="checkbox" name="internal" /> Internal saja <span class="text-slate-400">(tidak dikirim ke pelapor)</span></label>
               <button class="btn-dark">Kirim</button>
             </form>
-            <ol class="border-l border-zinc-200 ml-1.5 space-y-4">${logs.map(l => `
+            <ol class="border-l border-slate-200 ml-1.5 space-y-4">${logs.map(l => `
               <li class="relative pl-5">
-                <span class="absolute -left-[5px] top-1.5 h-2.5 w-2.5 rounded-full ring-2 ring-white ${ACT[l.action_type] || 'bg-zinc-400'}"></span>
-                <p class="text-xs text-zinc-500">${esc(l.timestamp)} · <strong class="text-zinc-700">${esc(l.actor)}</strong> · ${esc(l.action_type)}${l.old_status !== l.new_status && l.new_status ? ` · ${esc(l.old_status || '–')} → ${esc(l.new_status)}` : ''}${l.action_type === 'NOTE' ? ' · <span class="text-violet-700">internal</span>' : ''}</p>
+                <span class="absolute -left-[5px] top-1.5 h-2.5 w-2.5 rounded-full ring-2 ring-white ${ACT[l.action_type] || 'bg-slate-400'}"></span>
+                <p class="text-xs text-slate-500">${esc(l.timestamp)} · <strong class="text-slate-700">${esc(l.actor)}</strong> · ${esc(l.action_type)}${l.old_status !== l.new_status && l.new_status ? ` · ${esc(l.old_status || '–')} → ${esc(l.new_status)}` : ''}${l.action_type === 'NOTE' ? ' · <span class="text-violet-700">internal</span>' : ''}</p>
                 <p class="text-sm whitespace-pre-line">${esc(l.comment)}</p>
-              </li>`).join('') || '<li class="pl-5 text-sm text-zinc-500">Belum ada riwayat.</li>'}</ol>
+              </li>`).join('') || '<li class="pl-5 text-sm text-slate-500">Belum ada riwayat.</li>'}</ol>
           </section>
 
           <details class="rounded-md border border-rose-200">
             <summary class="cursor-pointer px-3 py-2 text-sm font-medium text-rose-700">Hapus tiket</summary>
             <form id="delete-form" class="p-3 pt-1 space-y-2">
-              <p class="text-xs text-zinc-600">Tiket dihapus dari daftar. Salinan datanya tetap tersimpan di Log Aktivitas.</p>
+              <p class="text-xs text-slate-600">Tiket dihapus dari daftar. Salinan datanya tetap tersimpan di Log Aktivitas.</p>
               <input name="reason" required class="inp" placeholder="Alasan (cth: tiket duplikat)" />
               <input name="confirm_id" required class="inp font-mono" placeholder="Ketik ${esc(t.ticket_id)} untuk konfirmasi" autocomplete="off" />
               <button class="btn-danger">Hapus permanen</button>
@@ -437,12 +502,13 @@
         if (data.handler_type === 'External' && !data.vendor_name) return toast('Pilih vendor untuk eskalasi.', 'err');
         if (data.handler_type === 'Internal') ['vendor_name', 'vendor_ref', 'eta_date'].forEach(k => delete data[k]);
         if (DONE(data.status) && !data.resolution_note.trim() && !confirm('Catatan solusi masih kosong. Tetap tandai selesai?')) return;
+        data.notify = !!uf.notify?.checked;
         await mutate(uf.querySelector('button:not([type])'), 'updateTicket', { ticket_id: id, ...data }, 'Tiket disimpan.');
       });
       $('comment-form').addEventListener('submit', async e => {
         e.preventDefault();
         const fd = new FormData(e.target);
-        await mutate(e.target.querySelector('button'), 'addComment', { ticket_id: id, comment: fd.get('comment'), internal: !!fd.get('internal') }, 'Komentar ditambahkan.');
+        await mutate(e.target.querySelector('button'), 'addComment', { ticket_id: id, comment: fd.get('comment'), internal: !!fd.get('internal'), notify: notifyOn }, 'Komentar ditambahkan.');
       });
       $('delete-form').addEventListener('submit', async e => {
         e.preventDefault();
@@ -516,9 +582,9 @@
       const bars = obj => {
         const entries = Object.entries(obj).sort((a, b) => b[1] - a[1]);
         const max = Math.max(1, ...entries.map(e => e[1]));
-        return entries.map(([k, v]) => `<div class="text-sm"><div class="flex justify-between mb-1"><span>${esc(k)}</span><span class="font-semibold tabular-nums">${v}</span></div><div class="h-2 rounded-full bg-zinc-100"><div class="h-2 rounded-full bg-blue-600" style="width:${Math.round(v / max * 100)}%"></div></div></div>`).join('') || '<p class="text-sm text-zinc-500">Belum ada data.</p>';
+        return entries.map(([k, v]) => `<div class="text-sm"><div class="flex justify-between mb-1"><span>${esc(k)}</span><span class="font-semibold tabular-nums">${v}</span></div><div class="h-2 rounded-full bg-slate-100"><div class="h-2 rounded-full bg-blue-600" style="width:${Math.round(v / max * 100)}%"></div></div></div>`).join('') || '<p class="text-sm text-slate-500">Belum ada data.</p>';
       };
-      const kpi = (label, value, sub = '', tone = '') => `<div class="card p-4 ${tone}"><p class="text-xs font-medium text-zinc-500">${label}</p><p class="text-2xl font-semibold mt-1 tabular-nums">${value}</p><p class="text-xs text-zinc-500 mt-0.5">${sub}</p></div>`;
+      const kpi = (label, value, sub = '', tone = '') => `<div class="card p-4 ${tone}"><p class="text-xs font-medium text-slate-500">${label}</p><p class="text-2xl font-semibold mt-1 tabular-nums">${value}</p><p class="text-xs text-slate-500 mt-0.5">${sub}</p></div>`;
       const monthRows = Object.entries(r.months).sort().map(([m, v]) => `<tr><td class="td">${monthLabel(m)}</td><td class="td tabular-nums">${v.in}</td><td class="td tabular-nums">${v.done}</td><td class="td tabular-nums">${v.internal}</td><td class="td tabular-nums">${v.external}</td><td class="td tabular-nums">${v.slaN ? Math.round(v.slaMet / v.slaN * 100) + '%' : '–'}</td></tr>`).join('');
       const vendorRows = Object.entries(r.vendors).map(([n, v]) => `<tr><td class="td font-medium">${esc(n)}</td><td class="td tabular-nums">${v.count}</td><td class="td tabular-nums">${v.done}</td><td class="td tabular-nums">${dur(v.wait)}</td><td class="td tabular-nums ${v.late ? 'text-rose-700 font-medium' : ''}">${v.late}</td><td class="td tabular-nums">${rp(v.cost)}</td></tr>`).join('');
 
@@ -532,8 +598,8 @@
               <option value="RANGE" ${p === 'RANGE' ? 'selected' : ''}>Rentang tanggal…</option>
             </select></label>
           ${p === 'RANGE' ? `<div class="flex flex-wrap items-center gap-2 text-sm">
-            <label class="flex items-center gap-1.5"><span class="text-zinc-500">Dari</span><input type="date" id="range-from" class="inp !w-auto" value="${S.range.from}" max="${S.range.to}" /></label>
-            <label class="flex items-center gap-1.5"><span class="text-zinc-500">s/d</span><input type="date" id="range-to" class="inp !w-auto" value="${S.range.to}" min="${S.range.from}" /></label>
+            <label class="flex items-center gap-1.5"><span class="text-slate-500">Dari</span><input type="date" id="range-from" class="inp !w-auto" value="${S.range.from}" max="${S.range.to}" /></label>
+            <label class="flex items-center gap-1.5"><span class="text-slate-500">s/d</span><input type="date" id="range-to" class="inp !w-auto" value="${S.range.to}" min="${S.range.from}" /></label>
             <button class="btn-ghost !text-xs" data-range="7">7 hari</button>
             <button class="btn-ghost !text-xs" data-range="30">30 hari</button>
             <button class="btn-ghost !text-xs" data-range="90">90 hari</button>
@@ -545,9 +611,9 @@
         </div>
 
         <div class="card p-5">
-          <p class="text-xs font-medium uppercase tracking-wide text-zinc-500">Laporan kinerja IT Helpdesk</p>
+          <p class="text-xs font-medium uppercase tracking-wide text-slate-500">Laporan kinerja IT Helpdesk</p>
           <h2 class="text-xl font-semibold">${esc(periodLabel(p))}</h2>
-          <p class="text-sm text-zinc-500">Disusun oleh ${esc(S.actor)} · dicetak ${new Date().toLocaleString('id-ID')}</p>
+          <p class="text-sm text-slate-500">Disusun oleh ${esc(S.actor)} · dicetak ${new Date().toLocaleString('id-ID')}</p>
         </div>
 
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
@@ -561,7 +627,7 @@
           ${kpi('Biaya eksternal', rp(s.cost), 'sparepart / jasa vendor')}
         </div>
 
-        ${Object.keys(r.months).length > 1 ? `<section class="card"><h3 class="px-4 pt-4 text-sm font-semibold">Tren per bulan</h3><div class="overflow-x-auto"><table class="w-full text-sm"><thead><tr><th class="th">Bulan</th><th class="th">Masuk</th><th class="th">Selesai</th><th class="th">Internal</th><th class="th">Eskalasi</th><th class="th">SLA</th></tr></thead><tbody class="divide-y divide-zinc-100">${monthRows}</tbody></table></div></section>` : ''}
+        ${Object.keys(r.months).length > 1 ? `<section class="card"><h3 class="px-4 pt-4 text-sm font-semibold">Tren per bulan</h3><div class="overflow-x-auto"><table class="w-full text-sm"><thead><tr><th class="th">Bulan</th><th class="th">Masuk</th><th class="th">Selesai</th><th class="th">Internal</th><th class="th">Eskalasi</th><th class="th">SLA</th></tr></thead><tbody class="divide-y divide-slate-100">${monthRows}</tbody></table></div></section>` : ''}
 
         <div class="grid md:grid-cols-3 gap-3">
           <section class="card p-4 space-y-3"><h3 class="text-sm font-semibold">Per kategori</h3>${bars(r.byCategory)}</section>
@@ -571,15 +637,15 @@
 
         <div class="grid md:grid-cols-2 gap-3">
           <section class="card p-4"><h3 class="text-sm font-semibold mb-3">Akar masalah terbanyak</h3>
-            ${r.rootCauses.length ? `<ol class="space-y-1.5 text-sm">${r.rootCauses.map(([k, v], i) => `<li class="flex justify-between"><span>${i + 1}. ${esc(k)}</span><span class="font-semibold tabular-nums">${v}×</span></li>`).join('')}</ol>` : '<p class="text-sm text-zinc-500">Isi "Akar masalah" saat menutup tiket agar muncul di sini.</p>'}</section>
+            ${r.rootCauses.length ? `<ol class="space-y-1.5 text-sm">${r.rootCauses.map(([k, v], i) => `<li class="flex justify-between"><span>${i + 1}. ${esc(k)}</span><span class="font-semibold tabular-nums">${v}×</span></li>`).join('')}</ol>` : '<p class="text-sm text-slate-500">Isi "Akar masalah" saat menutup tiket agar muncul di sini.</p>'}</section>
           <section class="card"><h3 class="px-4 pt-4 text-sm font-semibold">Evaluasi vendor / pihak ketiga</h3>
-            ${vendorRows ? `<div class="overflow-x-auto"><table class="w-full text-sm"><thead><tr><th class="th">Vendor</th><th class="th">Tiket</th><th class="th">Selesai</th><th class="th">Tunggu</th><th class="th">Lewat ETA</th><th class="th">Biaya</th></tr></thead><tbody class="divide-y divide-zinc-100">${vendorRows}</tbody></table></div>` : '<p class="px-4 pb-4 pt-2 text-sm text-zinc-500">Tidak ada eskalasi pada periode ini.</p>'}</section>
+            ${vendorRows ? `<div class="overflow-x-auto"><table class="w-full text-sm"><thead><tr><th class="th">Vendor</th><th class="th">Tiket</th><th class="th">Selesai</th><th class="th">Tunggu</th><th class="th">Lewat ETA</th><th class="th">Biaya</th></tr></thead><tbody class="divide-y divide-slate-100">${vendorRows}</tbody></table></div>` : '<p class="px-4 pb-4 pt-2 text-sm text-slate-500">Tidak ada eskalasi pada periode ini.</p>'}</section>
         </div>
 
         <section class="card"><h3 class="px-4 pt-4 text-sm font-semibold">Rincian tiket (${r.T.length})</h3>
           <div class="overflow-x-auto"><table class="w-full text-sm">
             <thead><tr><th class="th">Tiket</th><th class="th">Masalah</th><th class="th">Pelapor</th><th class="th">Penanganan</th><th class="th">Status</th><th class="th">Durasi net</th><th class="th">SLA</th></tr></thead>
-            <tbody class="divide-y divide-zinc-100">${r.T.map(t => { const x = sla(t); return `<tr class="cursor-pointer hover:bg-zinc-50" data-open="${esc(t.ticket_id)}"><td class="td font-mono text-xs whitespace-nowrap">${esc(t.ticket_id)}<div class="font-sans text-zinc-500">${esc(String(t.created_at).slice(0, 10))}</div></td><td class="td">${esc(t.subject)}<div class="text-xs text-zinc-500">${esc(t.category)}${t.root_cause_tag ? ' · ' + esc(t.root_cause_tag) : ''}</div></td><td class="td">${esc(t.reporter_name)}<div class="text-xs text-zinc-500">${esc(t.department)}</div></td><td class="td">${handlerBadge(t)}</td><td class="td">${statusBadge(t.status)}</td><td class="td tabular-nums">${dur(x.net)}</td><td class="td">${DONE(t.status) ? (x.met ? '✓' : '✗') : '–'}</td></tr>`; }).join('') || '<tr><td class="td text-zinc-500" colspan="7">Tidak ada tiket.</td></tr>'}</tbody>
+            <tbody class="divide-y divide-slate-100">${r.T.map(t => { const x = sla(t); return `<tr class="cursor-pointer hover:bg-slate-50" data-open="${esc(t.ticket_id)}"><td class="td font-mono text-xs whitespace-nowrap">${esc(t.ticket_id)}<div class="font-sans text-slate-500">${esc(String(t.created_at).slice(0, 10))}</div></td><td class="td">${esc(t.subject)}<div class="text-xs text-slate-500">${esc(t.category)}${t.root_cause_tag ? ' · ' + esc(t.root_cause_tag) : ''}</div></td><td class="td">${esc(t.reporter_name)}<div class="text-xs text-slate-500">${esc(t.department)}</div></td><td class="td">${handlerBadge(t)}</td><td class="td">${statusBadge(t.status)}</td><td class="td tabular-nums">${dur(x.net)}</td><td class="td">${DONE(t.status) ? (x.met ? '✓' : '✗') : '–'}</td></tr>`; }).join('') || '<tr><td class="td text-slate-500" colspan="7">Tidak ada tiket.</td></tr>'}</tbody>
           </table></div></section>`;
       $('period').addEventListener('change', e => { S.period = e.target.value; viewReport(); });
       if (p === 'RANGE') {
@@ -623,14 +689,14 @@
           <div class="flex gap-2"><button class="btn-primary flex-1" id="vendor-submit">+ Tambah</button><button type="button" class="btn-ghost hidden" id="vendor-cancel">Batal</button></div>
         </form>
         <section class="card overflow-x-auto"><table class="w-full text-sm">
-          <thead class="border-b border-zinc-100"><tr><th class="th">ID</th><th class="th">Vendor</th><th class="th">Spesialisasi</th><th class="th">PIC</th><th class="th">SLA</th><th class="th">Tiket aktif / total</th><th class="th"></th></tr></thead>
-          <tbody class="divide-y divide-zinc-100">${S.vendors.map(v => { const u = usage(v.vendor_name); return `<tr>
+          <thead class="border-b border-slate-100"><tr><th class="th">ID</th><th class="th">Vendor</th><th class="th">Spesialisasi</th><th class="th">PIC</th><th class="th">SLA</th><th class="th">Tiket aktif / total</th><th class="th"></th></tr></thead>
+          <tbody class="divide-y divide-slate-100">${S.vendors.map(v => { const u = usage(v.vendor_name); return `<tr>
             <td class="td font-mono text-xs">${esc(v.vendor_id)}</td><td class="td font-medium">${esc(v.vendor_name)}</td><td class="td">${esc(v.specialty)}</td>
             <td class="td">${esc(v.pic_contact)} ${waLink(v.pic_contact) ? `<a class="text-emerald-700 text-xs hover:underline" target="_blank" rel="noopener" href="${esc(waLink(v.pic_contact))}">WA ↗</a>` : ''}</td>
             <td class="td">${esc(v.sla_note)}</td>
             <td class="td"><button class="text-blue-700 hover:underline tabular-nums" data-vendor-tickets="${esc(v.vendor_name)}">${u.filter(t => !DONE(t.status)).length} / ${u.length}</button></td>
             <td class="td text-right whitespace-nowrap"><button class="btn-ghost !text-xs" data-edit-vendor="${esc(v.vendor_id)}">Edit</button><button class="btn-ghost !text-xs !text-rose-700" data-del-vendor="${esc(v.vendor_id)}">Hapus</button></td>
-          </tr>`; }).join('') || '<tr><td colspan="7" class="td text-center text-zinc-500 py-8">Belum ada vendor.</td></tr>'}</tbody></table></section>`;
+          </tr>`; }).join('') || '<tr><td colspan="7" class="td text-center text-slate-500 py-8">Belum ada vendor.</td></tr>'}</tbody></table></section>`;
       const f = $('vendor-form');
       const reset = () => { f.reset(); f.vendor_id.value = ''; $('vendor-submit').textContent = '+ Tambah'; $('vendor-cancel').classList.add('hidden'); };
       $('vendor-cancel').onclick = reset;
@@ -645,21 +711,21 @@
       $('view').innerHTML = `
         <div class="card p-3 grid grid-cols-1 sm:grid-cols-3 gap-2">
           <input id="log-q" class="inp sm:col-span-2" placeholder="Cari tiket, aktor, isi…" aria-label="Cari log" />
-          <select id="log-type" class="inp" aria-label="Jenis"><option value="">Semua aktivitas</option>${['CREATE', 'UPDATE', 'ESCALATE', 'DE-ESCALATE', 'COMMENT', 'NOTE', 'REOPEN', 'DELETE', 'CONFIG'].map(a => `<option>${a}</option>`).join('')}</select>
+          <select id="log-type" class="inp" aria-label="Jenis"><option value="">Semua aktivitas</option>${['CREATE', 'UPDATE', 'ESCALATE', 'DE-ESCALATE', 'COMMENT', 'NOTE', 'NOTIFY', 'REOPEN', 'DELETE', 'CONFIG'].map(a => `<option>${a}</option>`).join('')}</select>
         </div>
         <section class="card overflow-x-auto" id="log-list"></section>`;
       const draw = () => {
         const q = $('log-q').value.toLowerCase(), ty = $('log-type').value;
         const rows = S.logs.slice().reverse().filter(l => (!ty || l.action_type === ty) && (!q || Object.values(l).join(' ').toLowerCase().includes(q))).slice(0, 500);
-        $('log-list').innerHTML = `<table class="w-full text-sm"><thead class="border-b border-zinc-100"><tr><th class="th">Waktu</th><th class="th">Tiket</th><th class="th">Aktor</th><th class="th">Aksi</th><th class="th">Status</th><th class="th">Keterangan</th></tr></thead>
-          <tbody class="divide-y divide-zinc-100">${rows.map(l => {
+        $('log-list').innerHTML = `<table class="w-full text-sm"><thead class="border-b border-slate-100"><tr><th class="th">Waktu</th><th class="th">Tiket</th><th class="th">Aktor</th><th class="th">Aksi</th><th class="th">Status</th><th class="th">Keterangan</th></tr></thead>
+          <tbody class="divide-y divide-slate-100">${rows.map(l => {
             const c = String(l.comment || ''), long = c.length > 160;
             return `<tr><td class="td whitespace-nowrap text-xs">${esc(l.timestamp)}</td>
               <td class="td">${S.tickets.some(t => t.ticket_id === l.ticket_id) ? `<button class="font-mono text-xs text-blue-700 hover:underline" data-open="${esc(l.ticket_id)}">${esc(l.ticket_id)}</button>` : `<span class="font-mono text-xs">${esc(l.ticket_id)}</span>`}</td>
-              <td class="td whitespace-nowrap">${esc(l.actor)}</td><td class="td"><span class="badge bg-zinc-100 text-zinc-700">${esc(l.action_type)}</span></td>
+              <td class="td whitespace-nowrap">${esc(l.actor)}</td><td class="td"><span class="badge bg-slate-100 text-slate-700">${esc(l.action_type)}</span></td>
               <td class="td whitespace-nowrap text-xs">${l.new_status && l.old_status !== l.new_status ? esc(l.old_status || '–') + ' → ' + esc(l.new_status) : esc(l.new_status)}</td>
               <td class="td">${long ? `<details><summary class="cursor-pointer">${esc(c.slice(0, 160))}…</summary><p class="break-all text-xs mt-1">${esc(c)}</p></details>` : esc(c)}</td></tr>`;
-          }).join('') || '<tr><td colspan="6" class="td text-center text-zinc-500 py-8">Tidak ada log.</td></tr>'}</tbody></table>`;
+          }).join('') || '<tr><td colspan="6" class="td text-center text-slate-500 py-8">Tidak ada log.</td></tr>'}</tbody></table>`;
       };
       $('log-q').addEventListener('input', draw);
       $('log-type').addEventListener('change', draw);
@@ -687,23 +753,28 @@
             <button class="btn-dark">Ganti PIN</button>
           </form>
 
-          <form id="config-form" class="card p-5 space-y-3 lg:row-span-2">
-            <h2 class="text-sm font-semibold">Master data</h2>
-            <label class="block"><span class="lbl">Nama aplikasi</span><input name="app_name" class="inp" value="${esc(c.app_name)}" /></label>
-            <div class="grid sm:grid-cols-3 gap-3">
-              <label><span class="lbl">Kategori (1 per baris)</span><textarea name="categories" rows="6" class="inp">${lines(c.categories)}</textarea></label>
-              <label><span class="lbl">Departemen</span><textarea name="departments" rows="6" class="inp">${lines(c.departments)}</textarea></label>
-              <label><span class="lbl">Akar masalah</span><textarea name="root_causes" rows="6" class="inp">${lines(c.root_causes)}</textarea></label>
+          <form id="wa-form" class="card p-5 space-y-4 lg:row-span-2">
+            <div class="flex items-start justify-between gap-3">
+              <div>
+                <h2 class="text-sm font-bold">Notifikasi WhatsApp ke pelapor</h2>
+                <p class="text-xs text-slate-500 mt-1">Nomor tiket, ringkasan, dan setiap perubahan status sampai selesai dikirim ke WA pelapor (atau email jika pelapor mengisi email).</p>
+              </div>
+              <span class="badge ${S.wa_set ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-600'}">${S.wa_set ? 'Terhubung' : 'Belum diatur'}</span>
             </div>
-            <fieldset><legend class="lbl">Target SLA (jam)</legend>
-              <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">${PRIORITIES.map(p => `<label><span class="text-xs text-zinc-500">${p}</span><input name="sla:${p}" type="number" step="0.25" min="0.25" required class="inp" value="${esc((c.sla_hours || {})[p])}" /></label>`).join('')}</div>
-            </fieldset>
-            <button class="btn-primary">Simpan master data</button>
+            <label class="flex items-center gap-3 rounded-xl bg-slate-50 px-3 py-2.5 text-sm font-semibold"><span class="switch"><input type="checkbox" name="notify_reporter" class="sr-only" ${c.notify_reporter !== false ? 'checked' : ''} /><span></span></span>Aktifkan notifikasi ke pelapor</label>
+            <ol class="text-xs text-slate-600 list-decimal pl-4 space-y-1">
+              <li>Daftar di <a class="text-indigo-700 font-semibold hover:underline" href="https://fonnte.com" target="_blank" rel="noopener">fonnte.com</a>, tambah device, lalu scan QR dengan WhatsApp nomor kantor/IT.</li>
+              <li>Salin <strong>Token</strong> device dan tempel di bawah.</li>
+            </ol>
+            <label class="block"><span class="lbl">Token Fonnte</span><input name="fonnte_token" type="password" class="inp" placeholder="${S.wa_set ? '(tersimpan — isi untuk mengganti)' : 'tempel token di sini'}" autocomplete="off" /></label>
+            <label class="block"><span class="lbl">Alamat aplikasi (untuk link "cek status" di pesan)</span><input name="app_url" type="url" class="inp" value="${esc(c.app_url || '')}" placeholder="https://helpdesk.irwn.cloud/" /></label>
+            <label class="block"><span class="lbl">Kirim pesan tes ke nomor <span class="font-normal text-slate-400">(opsional)</span></span><input name="test_wa_target" inputmode="tel" class="inp" placeholder="cth: 0812xxxxxxx" /></label>
+            <button class="btn-primary">Simpan pengaturan WhatsApp</button>
           </form>
 
           <form id="telegram-form" class="card p-5 space-y-3">
-            <h2 class="text-sm font-semibold">Notifikasi Telegram <span class="badge ${S.telegram_set ? 'bg-emerald-100 text-emerald-800' : 'bg-zinc-100 text-zinc-600'}">${S.telegram_set ? 'Aktif' : 'Belum diatur'}</span></h2>
-            <p class="text-xs text-zinc-500">Tiket baru dikirim ke HP Anda. Buat bot via @BotFather, lalu isi token dan chat ID.</p>
+            <h2 class="text-sm font-semibold">Notifikasi Telegram <span class="badge ${S.telegram_set ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-600'}">${S.telegram_set ? 'Aktif' : 'Belum diatur'}</span></h2>
+            <p class="text-xs text-slate-500">Tiket baru dikirim ke HP Anda. Buat bot via @BotFather, lalu isi token dan chat ID.</p>
             <label class="block"><span class="lbl">Bot token</span><input name="telegram_bot_token" type="password" class="inp" placeholder="${S.telegram_set ? '(tersimpan — isi untuk mengganti)' : '123456:ABC…'}" autocomplete="off" /></label>
             <label class="block"><span class="lbl">Chat ID</span><input name="telegram_chat_id" class="inp" placeholder="${S.telegram_set ? '(tersimpan — isi untuk mengganti)' : 'cth: 123456789'}" /></label>
             <button class="btn-dark">Simpan & kirim tes</button>
@@ -711,7 +782,7 @@
 
           <section class="card p-5 space-y-3">
             <h2 class="text-sm font-semibold">Data & cadangan</h2>
-            <p class="text-xs text-zinc-500">${S.tickets.length} tiket · ${S.logs.length} log · ${S.vendors.length} vendor</p>
+            <p class="text-xs text-slate-500">${S.tickets.length} tiket · ${S.logs.length} log · ${S.vendors.length} vendor</p>
             <div class="flex flex-wrap gap-2">
               <button class="btn-outline" data-action="backup">Unduh backup (JSON)</button>
               ${S.sheet_url ? `<a class="btn-ghost" href="${esc(S.sheet_url)}" target="_blank" rel="noopener">Buka Google Sheet ↗</a>` : ''}
@@ -738,14 +809,14 @@
           toast('PIN diganti. Gunakan PIN baru saat login berikutnya.');
         } catch (err) { toast(err.message, 'err'); } finally { btn.disabled = false; }
       });
-      $('config-form').addEventListener('submit', async e => {
+      $('wa-form').addEventListener('submit', async e => {
         e.preventDefault();
-        const fd = new FormData(e.target);
-        const list = k => fd.get(k).split('\n').map(x => x.trim()).filter(Boolean);
-        const config = { app_name: fd.get('app_name').trim(), categories: list('categories'), departments: list('departments'), root_causes: list('root_causes'), sla_hours: {} };
-        PRIORITIES.forEach(p => config.sla_hours[p] = Number(fd.get('sla:' + p)));
-        if (!config.categories.length || !config.departments.length) return toast('Kategori dan departemen tidak boleh kosong.', 'err');
-        await mutate(e.target.querySelector('button'), 'saveConfig', { config }, 'Master data disimpan.');
+        const f = e.target;
+        const payload = { config: { notify_reporter: f.notify_reporter.checked, app_url: f.app_url.value.trim() } };
+        if (f.fonnte_token.value.trim()) payload.fonnte_token = f.fonnte_token.value.trim();
+        if (f.test_wa_target.value.trim()) payload.test_wa_target = f.test_wa_target.value.trim();
+        const res = await mutate(f.querySelector('button'), 'saveConfig', payload, 'Pengaturan WhatsApp disimpan.').catch(() => null);
+        if (res?.wa_test) res.wa_test.ok ? toast('Pesan tes WhatsApp terkirim ✓') : toast('Tes WhatsApp gagal: ' + res.wa_test.error, 'err');
       });
       $('telegram-form').addEventListener('submit', async e => {
         e.preventDefault();
@@ -757,8 +828,63 @@
       });
     }
 
+    // ---------- MASTER DATA ----------
+    const MASTER = {
+      departments: ['Departemen', 'Muncul di pilihan "Departemen" pada form lapor.', 'cth: Gudang'],
+      categories: ['Jenis kendala', 'Pilihan kategori untuk pelapor. Isi contoh agar pelapor awam mudah memilih.', 'cth: Software'],
+      root_causes: ['Akar masalah', 'Dipakai saat menutup tiket, untuk analisis di laporan kinerja.', 'cth: Human Error']
+    };
+    const masterRow = (key, v = '', hint = '') => `
+      <li class="flex items-start gap-2" data-row>
+        <div class="flex-1 grid ${key === 'categories' ? 'sm:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]' : ''} gap-2">
+          <input class="inp" data-val value="${esc(v)}" placeholder="${esc(MASTER[key][2])}" aria-label="${esc(MASTER[key][0])}" />
+          ${key === 'categories' ? `<input class="inp" data-hint value="${esc(hint)}" placeholder="Contoh: Aplikasi / Iwata / ERPNext" aria-label="Contoh untuk kategori" />` : ''}
+        </div>
+        <button type="button" class="btn-ghost !p-2.5 text-slate-400 hover:!text-rose-600 hover:!bg-rose-50" data-action="row-del" aria-label="Hapus baris" title="Hapus">✕</button>
+      </li>`;
+
+    function viewMaster() {
+      const c = S.config, hints = c.category_hints || {};
+      const block = key => `
+        <section class="card p-5 space-y-3 ${key === 'categories' ? 'xl:col-span-2' : ''}">
+          <div><h2 class="text-sm font-bold">${MASTER[key][0]}</h2><p class="text-xs text-slate-500">${MASTER[key][1]}</p></div>
+          ${key === 'categories' ? '<div class="hidden sm:grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-2 pr-11 text-[11px] font-bold uppercase tracking-wider text-slate-400"><span>Nama</span><span>Contoh (tampil di form)</span></div>' : ''}
+          <ol id="m-${key}" class="space-y-2">${(c[key] || []).map(v => masterRow(key, v, hints[v])).join('')}</ol>
+          <button type="button" class="btn-outline w-full sm:w-auto" data-action="row-add" data-list="${key}">＋ Tambah ${MASTER[key][0].toLowerCase()}</button>
+        </section>`;
+      $('view').innerHTML = `
+        <form id="master-form" class="space-y-4">
+          <div class="grid xl:grid-cols-2 gap-4 items-start">
+            ${block('categories')}${block('departments')}${block('root_causes')}
+            <section class="card p-5 space-y-4">
+              <h2 class="text-sm font-bold">Umum & target SLA</h2>
+              <label class="block"><span class="lbl">Nama aplikasi</span><input name="app_name" class="inp" value="${esc(c.app_name)}" /></label>
+              <fieldset><legend class="lbl">Target SLA (jam)</legend>
+                <div class="grid grid-cols-2 gap-3">${PRIORITIES.map(p => `<label><span class="text-xs text-slate-500">${p}</span><input name="sla:${p}" type="number" step="0.25" min="0.25" required class="inp" value="${esc((c.sla_hours || {})[p])}" /></label>`).join('')}</div>
+              </fieldset>
+            </section>
+          </div>
+          <p class="text-xs text-slate-500">Mengganti nama tidak mengubah tiket lama — tiket lama tetap memakai nama sebelumnya.</p>
+          <div class="sticky bottom-20 lg:bottom-4 z-10 flex justify-end">
+            <button class="btn-primary shadow-xl !py-2.5 !px-6">Simpan master data</button>
+          </div>
+        </form>`;
+      $('master-form').addEventListener('submit', async e => {
+        e.preventDefault();
+        const f = e.target;
+        const vals = key => [...$('m-' + key).querySelectorAll('[data-row]')].map(r => [r.querySelector('[data-val]').value.trim(), r.querySelector('[data-hint]')?.value.trim() || '']).filter(([v]) => v);
+        const config = { app_name: f.app_name.value.trim(), sla_hours: {}, category_hints: {} };
+        Object.keys(MASTER).forEach(k => config[k] = [...new Set(vals(k).map(([v]) => v))]);
+        vals('categories').forEach(([v, h]) => { if (h) config.category_hints[v] = h; });
+        PRIORITIES.forEach(p => config.sla_hours[p] = Number(f['sla:' + p].value));
+        if (!config.categories.length || !config.departments.length) return toast('Kategori dan departemen tidak boleh kosong.', 'err');
+        await mutate(f.querySelector('button:not([type])'), 'saveConfig', { config }, 'Master data disimpan — form lapor langsung ikut berubah.').catch(() => {});
+      });
+    }
+
     // ---------- events ----------
     document.addEventListener('click', e => {
+      if (!e.target.closest('#bottom-nav')) $('more-menu').classList.add('hidden');
       const el = e.target.closest('[data-go],[data-open],[data-action],[data-quick],[data-edit-vendor],[data-del-vendor],[data-vendor-tickets]');
       if (!el) return;
       const d = el.dataset;
@@ -782,6 +908,9 @@
         case 'logout': sessionStorage.removeItem('hd_pin'); location.reload(); break;
         case 'close-dialog': el.closest('dialog').close(); break;
         case 'new-ticket': openNewTicket(); break;
+        case 'more': { const m = $('more-menu'); m.classList.toggle('hidden'); el.setAttribute('aria-expanded', !m.classList.contains('hidden')); break; }
+        case 'row-add': { const ol = $('m-' + d.list); ol.insertAdjacentHTML('beforeend', masterRow(d.list)); ol.lastElementChild.querySelector('input').focus(); break; }
+        case 'row-del': el.closest('[data-row]').remove(); break;
         case 'print': {
           // Judul dokumen = nama file default saat "Simpan sebagai PDF"
           const old = document.title;
@@ -812,6 +941,7 @@
     $('new-ticket-form').addEventListener('submit', async e => {
       e.preventDefault();
       const f = e.target, data = Object.fromEntries(new FormData(f));
+      data.notify = f.notify.checked;
       try {
         const res = await mutate(f.querySelector('button:not([type])'), 'adminCreateTicket', data, 'Tiket dibuat.');
         $('new-ticket-dialog').close();

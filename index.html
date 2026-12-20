@@ -2,15 +2,21 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>IT Helpdesk — Lapor Kendala</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
-  <script>tailwind.config = { theme: { extend: { fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'], mono: ['JetBrains Mono', 'monospace'] } } } };</script>
+  <script>
+    tailwind.config = { theme: { extend: {
+      fontFamily: { sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'], mono: ['"JetBrains Mono"', 'monospace'] },
+      boxShadow: { soft: '0 1px 2px rgb(15 23 42 / .04), 0 12px 32px -16px rgb(15 23 42 / .18)' }
+    } } };
+  </script>
   <script src="config.js"></script>
   <link rel="manifest" href="manifest.webmanifest" />
-  <meta name="theme-color" content="#2563eb" />
+  <meta name="theme-color" content="#4f46e5" />
   <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png" />
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -21,164 +27,179 @@
     .offline-banner { display: none; }
     .is-offline .offline-banner { display: block; }
     input, select, textarea { font-size: 16px; } /* cegah auto-zoom di iPhone */
-    @media (min-width: 640px) { input, select, textarea { font-size: 14px; } }
+    @media (min-width: 1024px) { input, select, textarea { font-size: 15px; } }
+    .bg-mesh { background:
+      radial-gradient(60rem 30rem at 10% -10%, rgb(99 102 241 / .16), transparent 60%),
+      radial-gradient(50rem 26rem at 100% 0%, rgb(14 165 233 / .12), transparent 60%), #f8fafc; }
+    @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+  </style>
+  <style type="text/tailwindcss">
+    .inp { @apply w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-slate-900 placeholder:text-slate-400 shadow-sm transition focus:outline-none focus:ring-4 focus:ring-indigo-500/15 focus:border-indigo-500; }
+    .lbl { @apply block text-sm font-semibold text-slate-700 mb-1.5; }
+    .help { @apply block text-xs text-slate-500 mt-1.5; }
+    .card { @apply bg-white/90 backdrop-blur rounded-3xl border border-slate-200/70 shadow-soft; }
+    .btn-primary { @apply inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-indigo-600 to-blue-600 px-5 py-3 text-[15px] font-semibold text-white shadow-lg shadow-indigo-600/20 hover:from-indigo-700 hover:to-blue-700 active:scale-[.99] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 disabled:opacity-60 disabled:cursor-wait transition; }
+    .btn-soft { @apply inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-5 py-3 text-[15px] font-semibold text-slate-800 hover:bg-slate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 transition; }
+    .step { @apply grid h-7 w-7 shrink-0 place-items-center rounded-full bg-indigo-600 text-xs font-bold text-white; }
+    .choice { @apply relative flex cursor-pointer rounded-2xl border border-slate-200 bg-white p-3.5 transition hover:border-indigo-300 hover:bg-indigo-50/40 has-[:checked]:border-indigo-600 has-[:checked]:bg-indigo-50 has-[:checked]:ring-1 has-[:checked]:ring-indigo-600 has-[:focus-visible]:ring-4 has-[:focus-visible]:ring-indigo-500/25; }
+    .choice-ico { @apply grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-slate-100 text-slate-600 transition; }
+    .choice:has(:checked) .choice-ico { @apply bg-indigo-600 text-white; }
+    .tab { @apply flex-1 rounded-xl py-2.5 text-sm font-semibold transition; }
+    .tab[aria-selected="true"] { @apply bg-white text-slate-900 shadow-sm; }
+    .tab[aria-selected="false"] { @apply text-slate-500 hover:text-slate-900; }
+    .attach-btn { @apply flex flex-col items-center justify-center gap-1.5 rounded-2xl border border-slate-200 bg-white px-2 py-4 text-xs font-semibold text-slate-700 hover:border-indigo-300 hover:bg-indigo-50/40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600 transition; }
   </style>
 </head>
-<body class="bg-zinc-50 text-zinc-900 min-h-screen flex flex-col antialiased">
-  <div class="offline-banner no-print sticky top-0 z-[70] bg-amber-500 text-amber-950 text-center text-xs font-medium py-1.5" role="status">Anda sedang offline — data tidak bisa dikirim/dimuat sampai koneksi kembali.</div>
-  <main class="max-w-2xl w-full mx-auto px-4 py-8 sm:py-12 flex-1">
-    <header class="mb-8 flex items-start justify-between gap-4">
-      <div class="flex items-center gap-3">
-        <div class="h-10 w-10 rounded-xl bg-blue-600 text-white grid place-items-center shadow-sm" aria-hidden="true">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+<body class="bg-mesh text-slate-900 min-h-screen flex flex-col antialiased">
+  <div class="offline-banner sticky top-0 z-[70] bg-amber-400 text-amber-950 text-center text-xs font-semibold py-1.5" role="status">Anda sedang offline — laporan belum bisa dikirim sampai koneksi kembali.</div>
+
+  <div class="w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-8 lg:py-12 flex-1 lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-10 xl:gap-14">
+
+    <!-- PANEL INFO -->
+    <aside class="lg:sticky lg:top-12 lg:self-start mb-6 lg:mb-0">
+      <div class="flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <img src="icons/icon-192.png" alt="" class="h-11 w-11 rounded-2xl shadow-lg shadow-indigo-600/20" />
+          <div>
+            <p id="app-name" class="font-bold leading-tight">IT Helpdesk</p>
+            <p class="text-xs text-slate-500">Layanan bantuan IT kantor</p>
+          </div>
         </div>
-        <div>
-          <h1 id="app-name" class="text-xl font-semibold tracking-tight">IT Helpdesk</h1>
-          <p class="text-sm text-zinc-500">Laporkan kendala Software, Hardware &amp; Jaringan</p>
+        <div class="flex items-center gap-1.5">
+          <button type="button" data-install class="hidden text-xs font-semibold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 rounded-lg px-3 py-2">⤓ Install</button>
+          <a href="admin.html" class="text-xs font-semibold text-slate-500 hover:text-slate-900 rounded-lg px-3 py-2 hover:bg-white/70">Admin</a>
         </div>
       </div>
-      <div class="flex flex-col items-end gap-1">
-      <button type="button" data-install class="hidden text-xs font-medium text-blue-700 bg-blue-50 hover:bg-blue-100 rounded-md px-2.5 py-1">⤓ Install aplikasi</button>
-      <a href="admin.html" class="text-xs font-medium text-zinc-500 hover:text-zinc-900 rounded-md px-2 py-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-600">Admin IT →</a>
+
+      <h1 class="mt-6 lg:mt-12 font-extrabold tracking-tight text-[clamp(1.6rem,1.1rem+2.2vw,2.75rem)] leading-[1.1]">
+        Ada kendala IT?<br class="hidden sm:block" />
+        <span class="bg-gradient-to-r from-indigo-600 to-sky-500 bg-clip-text text-transparent">Laporkan di sini.</span>
+      </h1>
+      <p class="mt-3 text-slate-600 text-[15px] max-w-md">Isi formulir singkat, Anda langsung dapat nomor tiket. Perkembangannya kami kabari lewat WhatsApp sampai selesai.</p>
+
+      <ol class="hidden sm:grid mt-6 lg:mt-8 gap-3 sm:grid-cols-3 lg:grid-cols-1 max-w-md lg:max-w-sm">
+        <li class="flex items-start gap-3"><span class="step">1</span><p class="text-sm"><strong class="block">Isi laporan</strong><span class="text-slate-500">Pilih jenis kendala &amp; ceritakan singkat</span></p></li>
+        <li class="flex items-start gap-3"><span class="step">2</span><p class="text-sm"><strong class="block">Terima nomor tiket</strong><span class="text-slate-500">Dikirim ke WhatsApp / email Anda</span></p></li>
+        <li class="flex items-start gap-3"><span class="step">3</span><p class="text-sm"><strong class="block">Pantau sampai selesai</strong><span class="text-slate-500">Update otomatis setiap ada perkembangan</span></p></li>
+      </ol>
+
+      <div id="my-tickets" class="hidden mt-6 lg:mt-10 max-w-md">
+        <p class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Tiket saya di perangkat ini</p>
+        <div id="my-tickets-list" class="flex gap-2 overflow-x-auto pb-1 lg:flex-col lg:overflow-visible"></div>
       </div>
-    </header>
+    </aside>
 
-    <div role="tablist" class="grid grid-cols-2 gap-1 mb-6 bg-zinc-100 p-1 rounded-lg">
-      <button role="tab" id="tab-new" aria-selected="true" onclick="switchTab('new')" class="tab py-2 text-sm font-medium rounded-md transition">Lapor Kendala</button>
-      <button role="tab" id="tab-track" aria-selected="false" onclick="switchTab('track')" class="tab py-2 text-sm font-medium rounded-md transition">Cek Status Tiket</button>
-    </div>
+    <!-- KONTEN -->
+    <main class="min-w-0">
+      <div role="tablist" class="flex gap-1 p-1 mb-4 rounded-2xl bg-slate-200/60">
+        <button role="tab" id="tab-new" aria-selected="true" onclick="switchTab('new')" class="tab">Lapor kendala</button>
+        <button role="tab" id="tab-track" aria-selected="false" onclick="switchTab('track')" class="tab">Cek status tiket</button>
+      </div>
 
-    <!-- FORM TIKET BARU -->
-    <section id="panel-new" class="bg-white rounded-xl border border-zinc-200 shadow-sm">
-      <form id="ticket-form" class="p-5 sm:p-6 space-y-5" novalidate>
-        <fieldset class="space-y-4">
-          <legend class="text-sm font-semibold mb-3">Data pelapor</legend>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <label class="block">
-              <span class="block text-sm font-medium mb-1.5">Nama lengkap <span class="text-rose-600">*</span></span>
-              <input name="reporter_name" required autocomplete="name" class="inp" placeholder="cth: Budi Santoso" />
-            </label>
-            <label class="block">
-              <span class="block text-sm font-medium mb-1.5">Departemen <span class="text-rose-600">*</span></span>
-              <select name="department" required class="inp"></select>
-            </label>
-          </div>
-          <label class="block">
-            <span class="block text-sm font-medium mb-1.5">No. WhatsApp / Email <span class="text-rose-600">*</span></span>
-            <input name="contact" required autocomplete="tel" class="inp" placeholder="0812xxxx atau nama@kantor.com" />
-            <span class="block text-xs text-zinc-500 mt-1">Dipakai untuk mengecek status tiket Anda nanti.</span>
-          </label>
-        </fieldset>
-
-        <hr class="border-zinc-100" />
-
-        <fieldset class="space-y-4">
-          <legend class="text-sm font-semibold mb-3">Detail kendala</legend>
-          <div>
-            <span class="block text-sm font-medium mb-1.5">Kategori <span class="text-rose-600">*</span></span>
-            <div id="category-group" class="grid grid-cols-3 gap-2" role="radiogroup"></div>
-          </div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <label class="block">
-              <span class="block text-sm font-medium mb-1.5">Siapa yang terdampak?</span>
-              <select name="impact_level" class="inp" onchange="updatePriorityHint()">
-                <option value="1 Orang">Hanya saya (1 orang)</option>
-                <option value="Beberapa Orang">Beberapa orang / 1 ruangan</option>
-                <option value="1 Divisi / Kantor">1 divisi / seluruh kantor</option>
-              </select>
-            </label>
-            <label class="block">
-              <span class="block text-sm font-medium mb-1.5">Seberapa mendesak?</span>
-              <select name="urgency_level" class="inp" onchange="updatePriorityHint()">
-                <option value="Normal">Normal — masih bisa kerja</option>
-                <option value="Mendesak">Mendesak — pekerjaan terhenti</option>
-                <option value="Santai">Rendah — bisa dijadwalkan</option>
-              </select>
-            </label>
-          </div>
-          <p id="priority-hint" class="text-xs rounded-md px-3 py-2 bg-zinc-50 border border-zinc-200 text-zinc-600" aria-live="polite"></p>
-          <label class="block">
-            <span class="block text-sm font-medium mb-1.5">Judul singkat <span class="text-rose-600">*</span></span>
-            <input name="subject" required maxlength="120" class="inp" placeholder="cth: WiFi lantai 2 putus-putus" />
-          </label>
-          <label class="block">
-            <span class="block text-sm font-medium mb-1.5">Deskripsi</span>
-            <textarea name="description" rows="4" class="inp" placeholder="Kronologi, pesan error, sejak kapan terjadi…"></textarea>
-          </label>
-          <div>
-            <span id="attach-label" class="block text-sm font-medium mb-1.5">Lampiran foto / video <span class="text-zinc-400 font-normal">(opsional · video maks 20 MB ≈ 15–20 detik)</span></span>
-            <div id="drop-zone" class="rounded-lg border border-dashed border-zinc-300 p-3 transition" aria-labelledby="attach-label">
-              <div id="attach-pick" class="grid grid-cols-3 gap-2">
-                <button type="button" data-pick="cam-photo" class="cam-btn attach-btn">
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z"/><circle cx="12" cy="13" r="4"/></svg>
-                  Ambil foto</button>
-                <button type="button" data-pick="cam-video" class="cam-btn attach-btn">
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
-                  Rekam video</button>
-                <button type="button" data-pick="file-pick" class="attach-btn">
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21.44 11.05l-9.19 9.19a6 6 0 01-8.49-8.49l9.19-9.19a4 4 0 015.66 5.66l-9.2 9.19a2 2 0 01-2.83-2.83l8.49-8.48"/></svg>
-                  Pilih file</button>
-              </div>
-              <p id="paste-hint" class="hidden text-xs text-zinc-500 mt-2.5 text-center">
-                atau <strong class="text-zinc-700">tempel screenshot</strong> dengan <kbd class="px-1.5 py-0.5 rounded border border-zinc-300 bg-zinc-50 font-mono text-[11px]" id="paste-key">Ctrl+V</kbd> · bisa juga seret file ke kotak ini
-              </p>
-              <input id="cam-photo" type="file" accept="image/*" capture="environment" class="sr-only" tabindex="-1" aria-hidden="true" />
-              <input id="cam-video" type="file" accept="video/*" capture="environment" class="sr-only" tabindex="-1" aria-hidden="true" />
-              <input id="file-pick" type="file" accept="image/*,video/*" class="sr-only" tabindex="-1" aria-hidden="true" />
-              <div id="attach-preview" class="hidden flex items-center gap-3"></div>
+      <!-- FORM -->
+      <section id="panel-new" class="card">
+        <form id="ticket-form" class="p-5 sm:p-7 space-y-8" novalidate>
+          <fieldset class="space-y-4">
+            <legend class="flex items-center gap-2.5 text-base font-bold mb-4"><span class="step">1</span>Data Anda</legend>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <label class="block"><span class="lbl">Nama lengkap <span class="text-rose-600">*</span></span>
+                <input name="reporter_name" required autocomplete="name" class="inp" placeholder="cth: Budi Santoso" /></label>
+              <label class="block"><span class="lbl">Departemen <span class="text-rose-600">*</span></span>
+                <select name="department" required class="inp"></select></label>
             </div>
-            <p id="attach-err" class="hidden text-xs text-rose-700 mt-1.5" role="alert"></p>
+            <label class="block"><span class="lbl">Nomor WhatsApp <span class="text-rose-600">*</span></span>
+              <input name="contact" required inputmode="tel" autocomplete="tel" class="inp" placeholder="0812 3456 7890" />
+              <span class="help">Nomor tiket &amp; kabar perkembangan dikirim ke nomor ini. Boleh juga diisi email.</span></label>
+          </fieldset>
+
+          <fieldset>
+            <legend class="flex items-center gap-2.5 text-base font-bold mb-4"><span class="step">2</span>Jenis kendala <span class="text-rose-600 text-sm">*</span></legend>
+            <div id="category-group" class="grid grid-cols-1 gap-2.5" role="radiogroup"></div>
+          </fieldset>
+
+          <fieldset class="space-y-5">
+            <legend class="flex items-center gap-2.5 text-base font-bold mb-4"><span class="step">3</span>Seberapa berdampak?</legend>
+            <div>
+              <p class="lbl">Siapa yang terdampak?</p>
+              <div class="grid grid-cols-3 gap-2 sm:gap-3" id="impact-group"></div>
+            </div>
+            <div>
+              <p class="lbl">Apakah pekerjaan terhenti?</p>
+              <div class="grid grid-cols-3 gap-2 sm:gap-3" id="urgency-group"></div>
+            </div>
+            <p id="priority-hint" class="flex flex-wrap items-center gap-x-2 gap-y-1 rounded-2xl bg-slate-50 border border-slate-200 px-4 py-3 text-sm text-slate-600" aria-live="polite"></p>
+          </fieldset>
+
+          <fieldset class="space-y-4">
+            <legend class="flex items-center gap-2.5 text-base font-bold mb-4"><span class="step">4</span>Ceritakan masalahnya</legend>
+            <label class="block"><span class="lbl">Judul singkat <span class="text-rose-600">*</span></span>
+              <input name="subject" required maxlength="120" class="inp" placeholder="cth: Printer lantai 2 tidak bisa mencetak" /></label>
+            <label class="block"><span class="lbl">Keterangan <span class="text-slate-400 font-normal">(opsional)</span></span>
+              <textarea name="description" rows="4" class="inp" placeholder="Sejak kapan? Muncul pesan error apa? Sudah dicoba apa saja?"></textarea></label>
+
+            <div>
+              <span id="attach-label" class="lbl">Foto / video <span class="text-slate-400 font-normal">(opsional · video maks 20 MB ≈ 15–20 detik)</span></span>
+              <div id="drop-zone" class="rounded-2xl border-2 border-dashed border-slate-200 p-3 transition" aria-labelledby="attach-label">
+                <div id="attach-pick" class="grid grid-cols-3 gap-2">
+                  <button type="button" data-pick="cam-photo" class="cam-btn attach-btn">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z"/><circle cx="12" cy="13" r="4"/></svg>
+                    Ambil foto</button>
+                  <button type="button" data-pick="cam-video" class="cam-btn attach-btn">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
+                    Rekam video</button>
+                  <button type="button" data-pick="file-pick" class="attach-btn">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21.44 11.05l-9.19 9.19a6 6 0 01-8.49-8.49l9.19-9.19a4 4 0 015.66 5.66l-9.2 9.19a2 2 0 01-2.83-2.83l8.49-8.48"/></svg>
+                    Pilih file</button>
+                </div>
+                <p id="paste-hint" class="hidden text-xs text-slate-500 mt-3 mb-1 text-center">
+                  atau <strong class="text-slate-700">tempel screenshot</strong> dengan <kbd class="px-1.5 py-0.5 rounded-md border border-slate-300 bg-slate-50 font-mono text-[11px]" id="paste-key">Ctrl+V</kbd> · bisa juga seret file ke kotak ini
+                </p>
+                <input id="cam-photo" type="file" accept="image/*" capture="environment" class="sr-only" tabindex="-1" aria-hidden="true" />
+                <input id="cam-video" type="file" accept="video/*" capture="environment" class="sr-only" tabindex="-1" aria-hidden="true" />
+                <input id="file-pick" type="file" accept="image/*,video/*" class="sr-only" tabindex="-1" aria-hidden="true" />
+                <div id="attach-preview" class="hidden flex items-center gap-3"></div>
+              </div>
+              <p id="attach-err" class="hidden text-xs text-rose-700 mt-1.5" role="alert"></p>
+            </div>
+          </fieldset>
+
+          <div class="space-y-3">
+            <p id="form-error" class="hidden text-sm text-rose-700 bg-rose-50 border border-rose-200 rounded-xl px-4 py-3" role="alert"></p>
+            <button id="submit-btn" type="submit" class="btn-primary w-full !py-3.5">Kirim laporan</button>
           </div>
-        </fieldset>
+        </form>
 
-        <p id="form-error" class="hidden text-sm text-rose-700 bg-rose-50 border border-rose-200 rounded-md px-3 py-2" role="alert"></p>
-        <button id="submit-btn" type="submit" class="btn-primary w-full">Kirim laporan</button>
-      </form>
+        <div id="submit-result" class="hidden p-6 sm:p-10 text-center" aria-live="polite"></div>
+      </section>
 
-      <div id="submit-result" class="hidden p-6 text-center" aria-live="polite"></div>
-    </section>
+      <!-- CEK STATUS -->
+      <section id="panel-track" class="hidden space-y-4">
+        <form id="track-form" class="card p-5 sm:p-7 space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <label class="block"><span class="lbl">Nomor tiket</span>
+              <input name="ticket_id" required class="inp font-mono uppercase" placeholder="IT-202612-001" autocapitalize="characters" /></label>
+            <label class="block"><span class="lbl">Nomor WhatsApp / email</span>
+              <input name="contact" required class="inp" placeholder="Sama seperti saat melapor" /></label>
+          </div>
+          <button id="track-btn" type="submit" class="btn-primary w-full">Cari tiket</button>
+        </form>
+        <div id="track-result" aria-live="polite"></div>
+      </section>
+    </main>
+  </div>
 
-    <!-- PANEL CEK STATUS -->
-    <section id="panel-track" class="hidden space-y-4">
-      <div id="my-tickets" class="hidden bg-white rounded-xl border border-zinc-200 shadow-sm p-5">
-        <h2 class="text-sm font-semibold mb-3">Tiket saya di perangkat ini</h2>
-        <div id="my-tickets-list" class="flex flex-wrap gap-2"></div>
-      </div>
-      <form id="track-form" class="bg-white rounded-xl border border-zinc-200 shadow-sm p-5 sm:p-6 space-y-4">
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <label class="block">
-            <span class="block text-sm font-medium mb-1.5">Nomor tiket</span>
-            <input name="ticket_id" required class="inp font-mono uppercase" placeholder="IT-202612-001" />
-          </label>
-          <label class="block">
-            <span class="block text-sm font-medium mb-1.5">Kontak (WA / Email)</span>
-            <input name="contact" required class="inp" placeholder="Sama seperti saat melapor" />
-          </label>
-        </div>
-        <button id="track-btn" type="submit" class="btn-dark w-full">Cari tiket</button>
-      </form>
-      <div id="track-result" aria-live="polite"></div>
-    </section>
-  </main>
-
-  <footer class="py-6 text-center text-xs text-zinc-400">&copy; <span id="year"></span> dee-afk21 · IT Helpdesk</footer>
-
-  <style type="text/tailwindcss">
-    .inp { @apply w-full rounded-md border border-zinc-300 bg-white px-3 py-2 placeholder:text-zinc-400 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-blue-600 transition; }
-    .btn-primary { @apply inline-flex items-center justify-center gap-2 rounded-md bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-blue-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 disabled:opacity-60 disabled:cursor-wait transition; }
-    .btn-dark { @apply inline-flex items-center justify-center gap-2 rounded-md bg-zinc-900 px-4 py-2.5 text-sm font-semibold text-white hover:bg-zinc-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-900 disabled:opacity-60 transition; }
-    .tab[aria-selected="true"] { @apply bg-white text-zinc-900 shadow-sm; }
-    .tab[aria-selected="false"] { @apply text-zinc-500 hover:text-zinc-900; }
-    .attach-btn { @apply flex flex-col items-center justify-center gap-1.5 rounded-md border border-zinc-300 bg-white px-2 py-3 text-xs font-medium text-zinc-700 hover:bg-zinc-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-600; }
-    .cat input:checked + span { @apply border-blue-600 bg-blue-50 text-blue-700 ring-1 ring-blue-600; }
-    .cat input:focus-visible + span { @apply ring-2 ring-blue-600; }
-  </style>
+  <footer class="py-6 text-center text-xs text-slate-400">&copy; <span id="year"></span> dee-afk21 · IT Helpdesk</footer>
 
   <script>
     const API_URL = window.HELPDESK_API_URL;
     const DEFAULTS = {
       app_name: 'IT Helpdesk',
-      categories: ['Software', 'Hardware', 'Internet'],
+      categories: ['Software', 'Hardware', 'Internet / WiFi'],
+      category_hints: {
+        'Software': 'Aplikasi / Iwata / ERPNext',
+        'Hardware': 'Perangkat / Komputer / Laptop / Printer / Scanner / Handheld',
+        'Internet / WiFi': 'Internet mati / lambat, WiFi, jaringan kantor'
+      },
       departments: ['Finance', 'HRD', 'Marketing', 'Operasional', 'Umum'],
       sla_hours: { 'P1 - Kritis': 0.5, 'P2 - Tinggi': 4, 'P3 - Sedang': 24, 'P4 - Rendah': 72 }
     };
@@ -188,6 +209,22 @@
       'Open': 'Diterima', 'In Progress': 'Sedang dikerjakan', 'Waiting User': 'Menunggu info dari Anda',
       'Waiting Vendor': 'Menunggu pihak ketiga', 'Resolved': 'Selesai', 'Closed': 'Ditutup'
     };
+    const svg = d => `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+    const ICONS = {
+      software: svg('<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M8 14l-2 2 2 2M12 18l4-4"/>'),
+      hardware: svg('<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M2 20h20"/>'),
+      internet: svg('<path d="M5 12.55a11 11 0 0114 0M1.42 9a16 16 0 0121.16 0M8.53 16.11a6 6 0 016.95 0"/><circle cx="12" cy="20" r="1"/>'),
+      other: svg('<circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 015.8 1c0 2-3 3-3 3M12 17h.01"/>'),
+      one: svg('<circle cx="12" cy="7" r="4"/><path d="M5.5 21a6.5 6.5 0 0113 0"/>'),
+      few: svg('<circle cx="9" cy="7" r="4"/><path d="M2 21a7 7 0 0114 0M16 3.13a4 4 0 010 7.75M22 21a7 7 0 00-4-6.3"/>'),
+      all: svg('<path d="M3 21h18M5 21V7l7-4 7 4v14M9 9h1M14 9h1M9 13h1M14 13h1M10 21v-4h4v4"/>'),
+      urgent: svg('<circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/>'),
+      normal: svg('<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>'),
+      low: svg('<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>')
+    };
+    const IMPACTS = [['1 Orang', 'Hanya saya', 'one'], ['Beberapa Orang', 'Beberapa orang', 'few'], ['1 Divisi / Kantor', '1 divisi / kantor', 'all']];
+    const URGENCIES = [['Mendesak', 'Ya, terhenti', 'urgent'], ['Normal', 'Masih bisa kerja', 'normal'], ['Santai', 'Bisa dijadwalkan', 'low']];
+    const catIcon = c => { const s = c.toLowerCase(); return ICONS[/soft|aplik/.test(s) ? 'software' : /hard|perangkat|printer|laptop/.test(s) ? 'hardware' : /internet|wifi|jaring/.test(s) ? 'internet' : 'other']; };
 
     const $ = id => document.getElementById(id);
     const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -207,7 +244,6 @@
       $('panel-track').classList.toggle('hidden', isNew);
       $('tab-new').setAttribute('aria-selected', isNew);
       $('tab-track').setAttribute('aria-selected', !isNew);
-      if (!isNew) renderMyTickets();
     }
 
     function hoursLabel(h) { return h < 1 ? Math.round(h * 60) + ' menit' : h < 24 ? h + ' jam' : Math.round(h / 24) + ' hari'; }
@@ -222,23 +258,32 @@
     function updatePriorityHint() {
       const f = $('ticket-form');
       const p = calcPriority(f.impact_level.value, f.urgency_level.value);
-      $('priority-hint').innerHTML = `Perkiraan prioritas: <strong class="text-zinc-900">${esc(p)}</strong> · target penyelesaian ± ${esc(hoursLabel(CFG.sla_hours[p] || 24))}`;
+      const tone = { P1: 'bg-rose-100 text-rose-700', P2: 'bg-orange-100 text-orange-700', P3: 'bg-sky-100 text-sky-700', P4: 'bg-slate-200 text-slate-700' }[p.slice(0, 2)];
+      $('priority-hint').innerHTML = `Perkiraan prioritas <span class="rounded-full px-2.5 py-0.5 text-xs font-bold ${tone}">${esc(p)}</span> <span>target ditangani ± <strong class="text-slate-900">${esc(hoursLabel(CFG.sla_hours[p] || 24))}</strong></span>`;
     }
+
+    const choice = (name, value, title, sub, icon, checked, compact) => `
+      <label class="choice ${compact ? 'flex-col items-center text-center gap-2 !p-3' : 'items-center gap-3.5'}">
+        <input type="radio" name="${name}" value="${esc(value)}" class="sr-only" ${checked ? 'checked' : ''} />
+        <span class="choice-ico">${icon}</span>
+        <span class="min-w-0"><span class="block text-sm font-bold leading-snug">${esc(title)}</span>${sub ? `<span class="block text-xs text-slate-500 leading-snug mt-0.5">${esc(sub)}</span>` : ''}</span>
+      </label>`;
 
     function renderOptions() {
       $('app-name').textContent = CFG.app_name;
       document.title = CFG.app_name + ' — Lapor Kendala';
       const f = $('ticket-form');
+      const keep = { category: f.category?.value, impact_level: f.impact_level?.value, urgency_level: f.urgency_level?.value };
       const saved = JSON.parse(localStorage.getItem('hd_reporter') || '{}');
       f.department.innerHTML = '<option value="">Pilih departemen…</option>' + CFG.departments.map(d => `<option>${esc(d)}</option>`).join('');
-      $('category-group').innerHTML = CFG.categories.map((c, i) => `
-        <label class="cat cursor-pointer">
-          <input type="radio" name="category" value="${esc(c)}" class="sr-only" ${i === 0 ? 'checked' : ''} />
-          <span class="block text-center text-sm font-medium rounded-md border border-zinc-300 px-2 py-2.5 hover:bg-zinc-50 transition">${esc(c)}</span>
-        </label>`).join('');
-      ['reporter_name', 'department', 'contact'].forEach(k => { if (saved[k]) f[k].value = saved[k]; });
+      const hints = CFG.category_hints || {};
+      $('category-group').innerHTML = CFG.categories.map((c, i) => choice('category', c, c, hints[c] || '', catIcon(c), keep.category ? keep.category === c : i === 0)).join('');
+      $('impact-group').innerHTML = IMPACTS.map(([v, t, ic], i) => choice('impact_level', v, t, '', ICONS[ic], (keep.impact_level || '1 Orang') === v, true)).join('');
+      $('urgency-group').innerHTML = URGENCIES.map(([v, t, ic]) => choice('urgency_level', v, t, '', ICONS[ic], (keep.urgency_level || 'Normal') === v, true)).join('');
+      ['reporter_name', 'department', 'contact'].forEach(k => { if (saved[k] && !f[k].value) f[k].value = saved[k]; });
       updatePriorityHint();
     }
+    $('ticket-form').addEventListener('change', e => { if (e.target.name === 'impact_level' || e.target.name === 'urgency_level') updatePriorityHint(); });
 
     async function prepareFile(file) {
       if (!file) return null;
@@ -288,14 +333,14 @@
       if (!file) { box.innerHTML = ''; return; }
       const url = URL.createObjectURL(file);
       const media = file.type.startsWith('image/')
-        ? `<img src="${url}" alt="Pratinjau lampiran" class="h-20 w-20 object-cover rounded-md border border-zinc-200 bg-zinc-50" />`
-        : `<video src="${url}" class="h-20 w-28 rounded-md border border-zinc-200 bg-black" controls muted playsinline></video>`;
+        ? `<img src="${url}" alt="Pratinjau lampiran" class="h-20 w-20 object-cover rounded-xl border border-slate-200 bg-slate-50" />`
+        : `<video src="${url}" class="h-20 w-28 rounded-xl border border-slate-200 bg-black" controls muted playsinline></video>`;
       box.innerHTML = `${media}
         <div class="min-w-0 flex-1">
-          <p class="text-sm font-medium truncate">${esc(file.name)}</p>
-          <p class="text-xs text-zinc-500">${(file.size / 1048576).toFixed(2)} MB${file.type.startsWith('image/') ? ' · dikompres otomatis saat dikirim' : ''}</p>
+          <p class="text-sm font-semibold truncate">${esc(file.name)}</p>
+          <p class="text-xs text-slate-500">${(file.size / 1048576).toFixed(2)} MB${file.type.startsWith('image/') ? ' · dikompres otomatis saat dikirim' : ''}</p>
         </div>
-        <button type="button" id="attach-remove" class="text-xs font-medium text-rose-700 rounded-md px-2.5 py-1.5 hover:bg-rose-50">Hapus</button>`;
+        <button type="button" id="attach-remove" class="text-xs font-semibold text-rose-700 rounded-lg px-3 py-2 hover:bg-rose-50">Hapus</button>`;
       $('attach-remove').onclick = () => setAttachment(null);
     }
 
@@ -319,7 +364,7 @@
 
     // Seret-lepas file ke kotak lampiran
     const dz = $('drop-zone');
-    const dzOn = on => dz.classList.toggle('!border-blue-600', on) || dz.classList.toggle('bg-blue-50', on);
+    const dzOn = on => { dz.classList.toggle('!border-indigo-500', on); dz.classList.toggle('bg-indigo-50', on); };
     dz.addEventListener('dragover', e => { e.preventDefault(); dzOn(true); });
     dz.addEventListener('dragleave', () => dzOn(false));
     dz.addEventListener('drop', e => { e.preventDefault(); dzOn(false); if (e.dataTransfer.files[0]) setAttachment(e.dataTransfer.files[0]); });
@@ -337,9 +382,7 @@
       }
       btn.disabled = true; btn.textContent = 'Mengirim laporan…';
       try {
-        const fd = new FormData(f);
-        const payload = Object.fromEntries(fd);
-        delete payload[''];
+        const payload = Object.fromEntries(new FormData(f));
         payload.action = 'createTicket';
         payload.file = await prepareFile(attachment);
         const res = await callApi(payload);
@@ -347,23 +390,28 @@
         const mine = JSON.parse(localStorage.getItem('hd_my_tickets') || '[]');
         mine.unshift({ id: res.ticket_id, contact: payload.contact, subject: payload.subject });
         localStorage.setItem('hd_my_tickets', JSON.stringify(mine.slice(0, 20)));
+        renderMyTickets();
+        const via = payload.contact.includes('@') ? 'email' : 'WhatsApp';
         f.classList.add('hidden');
         $('submit-result').classList.remove('hidden');
         $('submit-result').innerHTML = `
-          <div class="mx-auto h-12 w-12 rounded-full bg-emerald-100 text-emerald-700 grid place-items-center mb-4" aria-hidden="true">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg>
+          <div class="mx-auto h-16 w-16 rounded-full bg-emerald-100 text-emerald-600 grid place-items-center mb-5 ring-8 ring-emerald-50" aria-hidden="true">
+            <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M20 6L9 17l-5-5"/></svg>
           </div>
-          <h2 class="text-lg font-semibold">Laporan terkirim</h2>
-          <p class="text-sm text-zinc-500 mt-1">Simpan nomor tiket ini untuk memantau progres.</p>
-          <div class="mt-4 inline-flex items-center gap-2 rounded-lg border border-zinc-200 bg-zinc-50 pl-4 pr-1 py-1">
-            <span class="font-mono font-bold text-lg">${esc(res.ticket_id)}</span>
-            <button type="button" onclick="navigator.clipboard.writeText('${esc(res.ticket_id)}');this.textContent='Tersalin'" class="text-xs font-medium rounded-md px-2.5 py-1.5 hover:bg-zinc-200">Salin</button>
+          <h2 class="text-2xl font-extrabold tracking-tight">Laporan terkirim!</h2>
+          <p class="text-slate-500 mt-1">Nomor tiket juga dikirim ke ${via} Anda.</p>
+          <div class="mt-6 inline-flex items-center gap-2 rounded-2xl border border-slate-200 bg-slate-50 pl-5 pr-1.5 py-1.5">
+            <span class="font-mono font-bold text-xl tracking-tight">${esc(res.ticket_id)}</span>
+            <button type="button" id="copy-id" class="text-xs font-semibold rounded-xl px-3 py-2 bg-white border border-slate-200 hover:bg-slate-100">Salin</button>
           </div>
-          <p class="text-sm mt-4">Prioritas: <strong>${esc(res.priority)}</strong> · target ± ${esc(hoursLabel(res.sla_hours))}</p>
-          <div class="mt-6 flex flex-col sm:flex-row gap-2 justify-center">
-            <button type="button" class="btn-dark" onclick="trackMine('${esc(res.ticket_id)}')">Lihat status</button>
-            <button type="button" class="btn-primary !bg-white !text-zinc-900 border border-zinc-300 hover:!bg-zinc-50" onclick="newReport()">Buat laporan lain</button>
+          <p class="text-sm mt-4 text-slate-600">Prioritas <strong class="text-slate-900">${esc(res.priority)}</strong> · target ditangani ± ${esc(hoursLabel(res.sla_hours))}</p>
+          <div class="mt-8 grid sm:grid-cols-2 gap-2 max-w-sm mx-auto">
+            <button type="button" class="btn-primary" id="see-status">Lihat status</button>
+            <button type="button" class="btn-soft" onclick="newReport()">Lapor lagi</button>
           </div>`;
+        $('copy-id').onclick = e => { navigator.clipboard.writeText(res.ticket_id); e.target.textContent = 'Tersalin ✓'; };
+        $('see-status').onclick = () => trackMine(res.ticket_id);
+        $('submit-result').scrollIntoView({ block: 'start', behavior: 'smooth' });
       } catch (ex) {
         err.textContent = 'Gagal mengirim: ' + ex.message;
         err.classList.remove('hidden');
@@ -383,12 +431,13 @@
     function renderMyTickets() {
       const mine = JSON.parse(localStorage.getItem('hd_my_tickets') || '[]');
       $('my-tickets').classList.toggle('hidden', !mine.length);
-      $('my-tickets-list').innerHTML = mine.map(t => `
-        <button type="button" onclick="trackMine('${esc(t.id)}')" class="text-left rounded-md border border-zinc-200 px-3 py-2 hover:bg-zinc-50 max-w-full">
-          <span class="block font-mono text-xs font-bold">${esc(t.id)}</span>
-          <span class="block text-xs text-zinc-500 truncate max-w-[14rem]">${esc(t.subject)}</span>
+      $('my-tickets-list').innerHTML = mine.slice(0, 6).map(t => `
+        <button type="button" data-track="${esc(t.id)}" class="shrink-0 text-left rounded-2xl border border-slate-200 bg-white/80 px-4 py-3 hover:border-indigo-300 hover:bg-white transition max-w-[16rem] lg:max-w-none">
+          <span class="block font-mono text-xs font-bold text-indigo-700">${esc(t.id)}</span>
+          <span class="block text-sm text-slate-600 truncate">${esc(t.subject)}</span>
         </button>`).join('');
     }
+    $('my-tickets-list').addEventListener('click', e => { const b = e.target.closest('[data-track]'); if (b) trackMine(b.dataset.track); });
 
     function trackMine(id) {
       const t = JSON.parse(localStorage.getItem('hd_my_tickets') || '[]').find(x => x.id === id);
@@ -396,12 +445,13 @@
       const f = $('track-form');
       f.ticket_id.value = id;
       if (t) f.contact.value = t.contact;
-      f.requestSubmit();
+      if (f.contact.value) f.requestSubmit(); else f.contact.focus();
+      $('panel-track').scrollIntoView({ block: 'start', behavior: 'smooth' });
     }
 
     function statusBadge(s) {
-      const c = { 'Resolved': 'bg-emerald-100 text-emerald-800', 'Closed': 'bg-zinc-200 text-zinc-700', 'Waiting Vendor': 'bg-amber-100 text-amber-800', 'Waiting User': 'bg-violet-100 text-violet-800', 'In Progress': 'bg-blue-100 text-blue-800' }[s] || 'bg-zinc-100 text-zinc-800';
-      return `<span class="inline-flex px-2.5 py-0.5 rounded-full text-xs font-semibold ${c}">${esc(STATUS_LABEL[s] || s)}</span>`;
+      const c = { 'Resolved': 'bg-emerald-100 text-emerald-800', 'Closed': 'bg-slate-200 text-slate-700', 'Waiting Vendor': 'bg-amber-100 text-amber-800', 'Waiting User': 'bg-violet-100 text-violet-800', 'In Progress': 'bg-blue-100 text-blue-800' }[s] || 'bg-sky-100 text-sky-800';
+      return `<span class="inline-flex px-3 py-1 rounded-full text-xs font-bold ${c}">${esc(STATUS_LABEL[s] || s)}</span>`;
     }
 
     $('track-form').addEventListener('submit', async e => {
@@ -414,50 +464,55 @@
         const t = res.ticket;
         const stepIdx = t.status === 'Resolved' || t.status === 'Closed' ? 2 : t.status === 'Open' ? 0 : 1;
         const steps = STATUS_STEPS.map((s, i) => `
-          <li class="flex-1 flex flex-col items-center gap-1.5">
-            <span class="h-2 w-full rounded-full ${i <= stepIdx ? 'bg-blue-600' : 'bg-zinc-200'}"></span>
-            <span class="text-xs ${i <= stepIdx ? 'text-zinc-900 font-medium' : 'text-zinc-400'}">${esc(STATUS_LABEL[s])}</span>
-          </li>`).join('');
+          <li class="flex-1 flex flex-col items-center gap-2 text-center">
+            <span class="grid h-9 w-9 place-items-center rounded-full text-sm font-bold ${i <= stepIdx ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-600/25' : 'bg-slate-100 text-slate-400'}">${i < stepIdx || stepIdx === 2 ? '✓' : i + 1}</span>
+            <span class="text-xs ${i <= stepIdx ? 'text-slate-900 font-semibold' : 'text-slate-400'}">${esc(STATUS_LABEL[s])}</span>
+          </li>`).join('<li aria-hidden="true" class="flex-1 h-0.5 mt-[18px] rounded bg-slate-200 max-w-[4rem]"></li>');
         const escalation = t.handler_type === 'External' ? `
-          <div class="rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm">
-            <p class="font-semibold text-amber-900">Ditangani pihak ketiga</p>
-            <p class="text-amber-800 mt-0.5">Vendor: ${esc(t.vendor_name || '-')}${t.eta_date ? ' · Estimasi selesai: ' + esc(String(t.eta_date).slice(0, 10)) : ''}</p>
-            <p class="text-xs text-amber-700 mt-1">Tim IT tetap memantau tiket ini sampai selesai.</p>
+          <div class="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm">
+            <p class="font-bold text-amber-900">Ditangani pihak ketiga</p>
+            <p class="text-amber-800 mt-0.5">${esc(t.vendor_name || '-')}${t.eta_date ? ' · estimasi selesai ' + esc(String(t.eta_date).slice(0, 10)) : ''}</p>
+            <p class="text-xs text-amber-700 mt-1">Tim IT tetap memantau sampai selesai.</p>
           </div>` : '';
         const logs = res.logs.slice().reverse().map(l => `
-          <li class="relative pl-5 pb-4 last:pb-0">
-            <span class="absolute left-0 top-1.5 h-2 w-2 rounded-full bg-zinc-400"></span>
-            <p class="text-xs text-zinc-500">${esc(l.timestamp)}${l.new_status ? ' · ' + esc(STATUS_LABEL[l.new_status] || l.new_status) : ''}</p>
-            <p class="text-sm">${esc(l.comment)}</p>
+          <li class="relative pl-6 pb-5 last:pb-0">
+            <span class="absolute -left-[5px] top-1.5 h-2.5 w-2.5 rounded-full bg-indigo-500 ring-4 ring-white"></span>
+            <p class="text-xs text-slate-500">${esc(l.timestamp)}${l.new_status ? ' · ' + esc(STATUS_LABEL[l.new_status] || l.new_status) : ''}</p>
+            <p class="text-sm mt-0.5">${esc(l.comment)}</p>
           </li>`).join('');
         box.innerHTML = `
-          <article class="bg-white rounded-xl border border-zinc-200 shadow-sm p-5 sm:p-6 space-y-5">
-            <div class="flex flex-wrap justify-between items-start gap-2">
-              <div>
-                <p class="font-mono text-xs font-bold text-blue-700">${esc(t.ticket_id)}</p>
-                <h2 class="text-lg font-semibold">${esc(t.subject)}</h2>
-                <p class="text-xs text-zinc-500">${esc(t.category)} · ${esc(t.priority)} · dilaporkan ${esc(t.created_at)}</p>
+          <article class="card p-5 sm:p-7 space-y-6">
+            <div class="flex flex-wrap justify-between items-start gap-3">
+              <div class="min-w-0">
+                <p class="font-mono text-xs font-bold text-indigo-700">${esc(t.ticket_id)}</p>
+                <h2 class="text-xl font-extrabold tracking-tight mt-0.5">${esc(t.subject)}</h2>
+                <p class="text-xs text-slate-500 mt-1">${esc(t.category)} · ${esc(t.priority)} · dilaporkan ${esc(t.created_at)}</p>
               </div>
               ${statusBadge(t.status)}
             </div>
-            <ol class="flex gap-2" aria-label="Progres tiket">${steps}</ol>
+            <ol class="flex items-start justify-between" aria-label="Progres tiket">${steps}</ol>
             ${escalation}
-            ${t.resolution_note ? `<div class="rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-sm"><p class="font-semibold text-emerald-900">Catatan dari IT</p><p class="text-emerald-800 whitespace-pre-line mt-0.5">${esc(t.resolution_note)}</p></div>` : ''}
+            ${t.resolution_note ? `<div class="rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-sm"><p class="font-bold text-emerald-900">Catatan dari IT</p><p class="text-emerald-800 whitespace-pre-line mt-0.5">${esc(t.resolution_note)}</p></div>` : ''}
             <div>
-              <h3 class="text-sm font-semibold mb-3">Riwayat</h3>
-              <ol class="border-l border-zinc-200 ml-1">${logs}</ol>
+              <h3 class="text-sm font-bold mb-4">Riwayat</h3>
+              <ol class="border-l-2 border-slate-100 ml-1">${logs}</ol>
             </div>
           </article>`;
       } catch (ex) {
-        box.innerHTML = `<p class="text-sm text-rose-700 bg-rose-50 border border-rose-200 rounded-md px-3 py-2" role="alert">${esc(ex.message)}</p>`;
+        box.innerHTML = `<p class="text-sm text-rose-700 bg-rose-50 border border-rose-200 rounded-2xl px-4 py-3" role="alert">${esc(ex.message)}</p>`;
       } finally {
         btn.disabled = false; btn.textContent = 'Cari tiket';
       }
     });
 
     renderOptions();
+    renderMyTickets();
     callApi({ action: 'getPublicConfig' }).then(r => { CFG = { ...DEFAULTS, ...r.config }; renderOptions(); }).catch(() => {});
-    if (location.hash === '#track') switchTab('track');
+
+    // Link dari WhatsApp: ?tiket=IT-...  → buka tab cek status
+    const qTicket = new URLSearchParams(location.search).get('tiket');
+    if (qTicket) trackMine(qTicket.toUpperCase());
+    else if (location.hash === '#track') switchTab('track');
   </script>
 </body>
 </html>

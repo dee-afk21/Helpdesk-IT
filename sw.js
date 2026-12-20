@@ -1,5 +1,5 @@
 // Service worker IT Helpdesk. Naikkan VERSION setiap upload perubahan frontend.
-const VERSION = 'hd-v2.3';
+const VERSION = 'hd-v2.4';
 const SHELL = [
   './', './index.html', './admin.html', './config.js', './pwa.js',
   './manifest.webmanifest', './admin.webmanifest',
